@@ -16,9 +16,11 @@
   }
 
   function cardHtml(c, peek = false) {
-    const inner = `<div class="playing-card ${c.red ? "red" : ""}">
+    const isRoyal = ["A", "K", "Q", "J"].includes(c.rank);
+    const royalMark = c.rank === "K" ? "♚" : c.rank === "Q" ? "♛" : c.rank === "J" ? "♞" : c.rank === "A" ? "✦" : "";
+    const inner = `<div class="playing-card ${c.red ? "red" : ""} ${isRoyal ? "face-card" : ""}">
       <div class="card-corner">${c.rank}${c.suit}</div>
-      <div class="card-center">${c.suit}</div>
+      <div class="card-center">${c.suit}${royalMark ? `<div class="card-royal-badge">${royalMark}</div>` : ""}</div>
       <div class="card-corner bottom">${c.rank}${c.suit}</div>
     </div>`;
     if (!peek) return inner;
@@ -47,10 +49,11 @@
     let bacBets = { player: 0, tie: 0, banker: 0 };
     root.innerHTML = `
       <section class="stage">
+        <div class="vip-table-crest"><div class="dealer-cam-pill" style="background-image:url('/static/img/card-xocdia.jpg');"></div><div class="vip-crest-text"><strong>BACCARAT HOÀNG GIA VIP</strong><span>Nặn bài 3D · Không hoa hồng</span></div></div>
         <div class="status-banner" id="bac-status">Đặt cược Player / Banker / Hòa — Tự động chia bài khi hết 30s!</div>
         <div class="bac-table">
-          <div class="bac-hand"><div class="bac-label">PLAYER (<span id="bac-p-score">0</span> điểm)</div><div class="card-row" id="bac-p-cards"></div></div>
-          <div class="bac-hand"><div class="bac-label">BANKER (<span id="bac-b-score">0</span> điểm)</div><div class="card-row" id="bac-b-cards"></div></div>
+          <div class="bac-hand" style="border-color:rgba(59,130,246,0.55);"><div class="bac-label" style="color:#60a5fa;">🔵 PLAYER (<span id="bac-p-score">0</span> điểm)</div><div class="card-row" id="bac-p-cards"></div></div>
+          <div class="bac-hand" style="border-color:rgba(239,68,68,0.55);"><div class="bac-label" style="color:#f87171;">🔴 BANKER (<span id="bac-b-score">0</span> điểm)</div><div class="card-row" id="bac-b-cards"></div></div>
         </div>
         <div class="actions"><button class="btn" id="bac-reveal-btn" style="display:none;">Mở Hết Bài</button></div>
         <div class="result-readout" id="bac-result"></div>
@@ -112,6 +115,7 @@
       const usePeek = Hub.isPeekEnabled();
       document.getElementById("bac-p-cards").innerHTML = pCards.map((c) => cardHtml(c, usePeek)).join("");
       document.getElementById("bac-b-cards").innerHTML = bCards.map((c) => cardHtml(c, usePeek)).join("");
+      Hub.playSfx("card");
       document.getElementById("bac-p-score").textContent = usePeek ? "?" : pScore;
       document.getElementById("bac-b-score").textContent = usePeek ? "?" : bScore;
       document.getElementById("bac-result").textContent = "";
@@ -138,7 +142,7 @@
         if (net >= 50000) Hub.sendComment(`Baccarat về ${winner.toUpperCase()} (${pScore}-${bScore}), thắng +${Hub.fmt(net)} xu!`, true, "baccarat");
         document.getElementById("bac-result").innerHTML = `${winner.toUpperCase()} (${pScore} vs ${bScore}) · ${net >= 0 ? `<span style="color:var(--green)">+${Hub.fmt(net)} xu</span>` : `<span style="color:var(--tai)">${Hub.fmt(net)} xu</span>`}`;
         document.getElementById("bac-status").textContent = "Đặt cược cho phiên mới!";
-        Hub.playBeep(net > 0 ? 920 : 280, 0.12);
+        Hub.playSfx(net > 0 ? (payout >= wager * 4 ? "bigwin" : "win") : wager > 0 ? "lose" : "card");
         bacBets = { player: 0, tie: 0, banker: 0 }; syncBac();
         busy = false;
       };
@@ -177,7 +181,7 @@
             <div class="lbl">🔥 JACKPOT</div>
             <div class="val" id="av-jp-val">33,841,494</div>
           </div>
-          <canvas id="av-canvas" width="840" height="260"></canvas>
+          <canvas id="av-canvas" width="1200" height="320"></canvas>
           <div class="av-mult" id="av-mult">x1.00</div>
         </div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
@@ -231,43 +235,121 @@
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // Volcanic mountain silhouette at bottom
-      ctx.fillStyle = "rgba(18, 4, 6, 0.85)";
+      // Panoramic radar gridlines
+      ctx.save();
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.08)";
+      ctx.lineWidth = 1;
+      for (let gx = 80; gx < w; gx += 100) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 55; gy < h; gy += 55) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Volcanic mountain silhouette at bottom (full width)
+      ctx.fillStyle = "rgba(18, 4, 6, 0.88)";
       ctx.beginPath();
       ctx.moveTo(0, h);
-      ctx.lineTo(0, h - 38);
-      ctx.lineTo(140, h - 62);
-      ctx.lineTo(310, h - 26);
-      ctx.lineTo(520, h - 55);
-      ctx.lineTo(710, h - 30);
-      ctx.lineTo(w, h - 68);
+      ctx.lineTo(0, h - 42);
+      ctx.lineTo(w * 0.16, h - 76);
+      ctx.lineTo(w * 0.34, h - 32);
+      ctx.lineTo(w * 0.56, h - 68);
+      ctx.lineTo(w * 0.78, h - 34);
+      ctx.lineTo(w, h - 78);
       ctx.lineTo(w, h);
       ctx.closePath();
       ctx.fill();
 
-      const endX = Math.min(w - 90, 90 + progress * (w - 220));
-      const endY = Math.max(58, h - 56 - Math.pow(progress, 1.25) * (h - 130));
+      const endX = Math.min(w - 110, 100 + progress * (w - 250));
+      const endY = Math.max(66, h - 62 - Math.pow(progress, 1.25) * (h - 150));
+
+      // Glowing fire aura under curve
+      ctx.beginPath();
+      ctx.moveTo(40, h - 42);
+      ctx.quadraticCurveTo(endX * 0.52, endY + 28, endX, endY);
+      ctx.lineTo(endX, h);
+      ctx.lineTo(40, h);
+      ctx.closePath();
+      const areaGrad = ctx.createLinearGradient(0, endY, 0, h);
+      areaGrad.addColorStop(0, crashed ? "rgba(239, 68, 68, 0.25)" : "rgba(249, 115, 22, 0.24)");
+      areaGrad.addColorStop(1, "rgba(18, 4, 6, 0)");
+      ctx.fillStyle = areaGrad;
+      ctx.fill();
 
       // Glowing fire trail
       const grad = ctx.createLinearGradient(40, h - 40, endX, endY);
-      grad.addColorStop(0, "rgba(239, 68, 68, 0.08)");
-      grad.addColorStop(0.6, "rgba(249, 115, 22, 0.55)");
-      grad.addColorStop(1, "rgba(253, 224, 71, 0.95)");
+      grad.addColorStop(0, "rgba(239, 68, 68, 0.14)");
+      grad.addColorStop(0.6, "rgba(249, 115, 22, 0.65)");
+      grad.addColorStop(1, "rgba(253, 224, 71, 0.98)");
       ctx.beginPath();
       ctx.moveTo(40, h - 42);
-      ctx.quadraticCurveTo(endX * 0.52, endY + 26, endX, endY);
+      ctx.quadraticCurveTo(endX * 0.52, endY + 28, endX, endY);
       ctx.strokeStyle = crashed ? "#ef4444" : grad;
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 6;
       ctx.stroke();
 
-      // Fire Phoenix
+      // Animated 3D Glowing Fire Phoenix with Flapping Wings & Ember Trail
       ctx.save();
-      ctx.shadowColor = crashed ? "#ef4444" : "#f97316";
-      ctx.shadowBlur = 24;
-      ctx.font = "44px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(crashed ? "💥" : "🐦‍🔥", endX, endY - 4);
+      ctx.translate(endX, endY - 4);
+      const tFlap = performance.now() * 0.015;
+      const wingY = Math.sin(tFlap) * 14;
+      if (crashed) {
+        const boomG = ctx.createRadialGradient(0, 0, 4, 0, 0, 52);
+        boomG.addColorStop(0, "#fffbeb");
+        boomG.addColorStop(0.35, "#f97316");
+        boomG.addColorStop(0.75, "rgba(220, 38, 38, 0.7)");
+        boomG.addColorStop(1, "rgba(220, 38, 38, 0)");
+        ctx.fillStyle = boomG;
+        ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.rotate(-0.14);
+        // Trailing glowing fire embers
+        for (let e = 0; e < 7; e++) {
+          const ex = -22 - e * 11 - ((tFlap * 18 + e * 9) % 14);
+          const ey = Math.sin(tFlap + e * 1.4) * 9 + e * 1.8;
+          ctx.fillStyle = e % 2 === 0 ? "rgba(254, 240, 138, 0.85)" : "rgba(249, 115, 22, 0.75)";
+          ctx.beginPath(); ctx.arc(ex, ey, Math.max(1.5, 4.5 - e * 0.45), 0, Math.PI * 2); ctx.fill();
+        }
+        // Tail fire plumes
+        const tailG = ctx.createLinearGradient(-56, 8, -6, 0);
+        tailG.addColorStop(0, "rgba(239, 68, 68, 0)");
+        tailG.addColorStop(0.5, "rgba(249, 115, 22, 0.85)");
+        tailG.addColorStop(1, "#fef08a");
+        ctx.strokeStyle = tailG;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(-8, 2); ctx.quadraticCurveTo(-30, -6 + wingY * 0.3, -58, 6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-8, 4); ctx.quadraticCurveTo(-28, 12 - wingY * 0.2, -52, 16); ctx.stroke();
+
+        // Upper & lower flaming wings
+        const wingG = ctx.createLinearGradient(0, -28, 0, 22);
+        wingG.addColorStop(0, "#fffbeb");
+        wingG.addColorStop(0.45, "#fbbf24");
+        wingG.addColorStop(1, "#dc2626");
+        ctx.shadowColor = "#f97316";
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = wingG;
+        ctx.beginPath();
+        ctx.moveTo(8, -2);
+        ctx.quadraticCurveTo(-10, -34 + wingY, -34, -18 + wingY * 0.8);
+        ctx.quadraticCurveTo(-18, -6, -8, 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(6, 3);
+        ctx.quadraticCurveTo(-8, 26 - wingY * 0.7, -28, 14 - wingY * 0.5);
+        ctx.quadraticCurveTo(-14, 6, -6, 1);
+        ctx.closePath();
+        ctx.fill();
+
+        // Radiant Phoenix body & head crest
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.ellipse(4, 0, 18, 8, -0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(18, -2); ctx.lineTo(30, 1); ctx.lineTo(18, 5); ctx.closePath(); ctx.fillStyle = "#f97316"; ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(15, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
 
@@ -286,6 +368,7 @@
         crashAt = r < 0.05 ? 1.0 : Math.max(1.05, Math.floor((0.96 / Math.max(1e-6, 1 - r)) * 100) / 100);
       }
       state = "flying"; startTs = performance.now(); multEl.style.color = "#a78bfa";
+      Hub.playSfx("spin");
       if (activeWager > 0) {
         betBtn.style.display = "none";
         actionBtn.style.display = "inline-block";
@@ -303,7 +386,7 @@
         Hub.win(payout);
         Hub.recordRound("aviator", activeWager, payout, `Rút ở x${mult.toFixed(2)}`, `x${mult.toFixed(1)}`, "win");
         statusEl.innerHTML = `Khoe thắng <strong style="color:#4ade80">x${mult.toFixed(2)}</strong> (+${Hub.fmt(payout - activeWager)} xu)!`;
-        actionBtn.disabled = true; Hub.playBeep(960, 0.14);
+        actionBtn.disabled = true; Hub.playSfx(mult >= 5 ? "bigwin" : "coin");
       }
     };
 
@@ -318,7 +401,7 @@
         renderAvPills();
         if (!cashedOut) {
           Hub.recordRound("aviator", activeWager, 0, `Phụng nổ ở x${crashAt.toFixed(2)}`, `x${crashAt.toFixed(1)}`, "lose");
-          statusEl.textContent = `Phụng chết ở x${crashAt.toFixed(2)}! Bấm ĐẶT CƯỢC cho phiên sau.`; Hub.playBeep(210, 0.16);
+          statusEl.textContent = `Phụng chết ở x${crashAt.toFixed(2)}! Bấm ĐẶT CƯỢC cho phiên sau.`; Hub.playSfx("boom");
         }
         actionBtn.style.display = "none";
         betBtn.style.display = "inline-block";
@@ -339,6 +422,17 @@
     let phase = "idle", betAmt = 5000, activeWager = 0, deck = [], hand = [], held = [false, false, false, false, false];
     root.innerHTML = `
       <section class="stage">
+        <div class="pk-paytable">
+          <span>Royal Flush<strong>250x</strong></span>
+          <span>Straight Flush<strong>50x</strong></span>
+          <span>Tứ Quý<strong>25x</strong></span>
+          <span>Cù Lũ<strong>9x</strong></span>
+          <span>Thùng<strong>6x</strong></span>
+          <span>Sảnh<strong>4x</strong></span>
+          <span>Sám Cô<strong>3x</strong></span>
+          <span>Hai Đôi<strong>2x</strong></span>
+          <span>Đôi J+<strong>1x</strong></span>
+        </div>
         <div class="status-banner" id="pk-status">Chọn mức cược và nhấn Chia 5 Lá (Jacks or Better)</div>
         <div class="card-row" id="pk-cards"></div>
         <div class="result-readout" id="pk-result"></div>
@@ -382,7 +476,7 @@
         const wager = betAmt === "allin" ? Hub.getBalance() : betAmt;
         if (wager <= 0 || !Hub.spend(wager)) { statusEl.textContent = "Không đủ xu!"; return; }
         activeWager = wager; deck = createDeck(); hand = [0,1,2,3,4].map(() => deck.pop()); held = [false,false,false,false,false];
-        phase = "holding"; resultEl.textContent = ""; btnEl.textContent = "Đổi Bài & Xét Thưởng"; statusEl.textContent = "Nhấn vào các lá muốn GIỮ lại rồi bấm Đổi Bài!"; renderHand();
+        phase = "holding"; resultEl.textContent = ""; btnEl.textContent = "Đổi Bài & Xét Thưởng"; statusEl.textContent = "Nhấn vào các lá muốn GIỮ lại rồi bấm Đổi Bài!"; Hub.playSfx("card"); renderHand();
       } else {
         for (let i = 0; i < 5; i++) if (!held[i]) hand[i] = deck.pop();
         phase = "idle"; btnEl.textContent = "Chia Bài"; renderHand();
@@ -391,7 +485,7 @@
         Hub.recordRound("poker", activeWager, payout, res.name, res.badge, res.mult > 0 ? "win" : "lose");
         const net = payout - activeWager;
         resultEl.innerHTML = `<strong>${res.name}</strong> · ${net >= 0 ? `<span style="color:var(--green)">+${Hub.fmt(net)} xu</span>` : `<span style="color:var(--tai)">${Hub.fmt(net)} xu</span>`}`;
-        Hub.playBeep(res.mult > 0 ? 940 : 260, 0.12);
+        Hub.playSfx("card"); Hub.playSfx(res.mult >= 9 ? "bigwin" : res.mult > 0 ? "win" : "lose");
       }
     };
   }
@@ -410,7 +504,7 @@
         </div>
         <div class="result-readout" id="bc-result"></div>
       </section>
-      <section class="bc-grid">${FACES.map((f) => `<div class="sub-card" data-bc="${f.id}"><div style="font-size:28px">${f.icon}</div><div class="sub-title">${f.name}</div><div class="sub-amt" id="bc-amt-${f.id}">Cược: 0</div></div>`).join("")}</section>
+      <section class="bc-grid">${FACES.map((f) => `<div class="sub-card" data-bc="${f.id}"><div style="font-size:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.55));">${f.icon}</div><div class="sub-title" style="margin-top:4px;">${f.name}</div><div class="sub-odd">Trúng 1:1 · 1:2 · 1:3</div><div class="sub-amt" id="bc-amt-${f.id}">Cược: 0</div></div>`).join("")}</section>
       <section class="controls">
         <div class="chips">${chipButtonsHtml("data-bcval")}</div>
       </section>`;
@@ -437,7 +531,7 @@
       Hub.recordRound("baucua", total, payout, pendingRes.map((f) => f.name).join("-"), pendingRes.map((f) => f.icon).join(""), net >= 0 ? "win" : "lose");
       document.getElementById("bc-result").innerHTML = `${pendingRes.map((f) => f.name).join(" · ")} · ${net >= 0 ? `<span style="color:var(--green)">+${Hub.fmt(net)} xu</span>` : `<span style="color:var(--tai)">${Hub.fmt(net)} xu</span>`}`;
       document.getElementById("bc-status").textContent = "Đặt cược cho phiên mới!";
-      Hub.playBeep(net > 0 ? 920 : 260, 0.12);
+      Hub.playSfx(net > 0 ? (payout >= total * 3 ? "bigwin" : "win") : total > 0 ? "lose" : "dice");
       bcBets = {nai:0,bau:0,ga:0,ca:0,cua:0,tom:0}; syncBC();
     }
 
@@ -449,6 +543,7 @@
       bowl.classList.add("shaking");
       document.querySelectorAll("#bc-dice .bc-die").forEach((d) => d.classList.add("spinning"));
       document.getElementById("bc-status").textContent = "Đang lắc Bầu Cua...";
+      Hub.playSfx("dice");
       try {
         const live = await Hub.getLiveRound("baucua");
         pendingRes = live.outcome.faces.map((idx) => FACES[idx]);
@@ -481,7 +576,7 @@
     root.innerHTML = `
       <section class="stage">
         <div class="status-banner" id="wh-status">Chọn Đỏ (1:1), Đen (1:1) hoặc Xanh 0 (1:14) — Tự quay khi hết 30s!</div>
-        <div class="wh-wrap"><div class="wh-pointer">▼</div><div class="wh-disc" id="wh-disc"></div></div>
+        <div class="wh-wrap"><div class="wh-pointer" style="top:-16px;font-size:26px;text-shadow:0 3px 8px #000;">▼</div><canvas id="wh-canvas" width="320" height="320"></canvas></div>
         <div class="result-readout" id="wh-result"></div>
       </section>
       <section class="sub-board">
@@ -518,8 +613,18 @@
         outcome = slot === 0 ? "green" : slot % 2 === 1 ? "red" : "black";
       }
       const segAngle = 360 / 15;
-      angle += 1080 + (360 - (slot * segAngle + segAngle / 2));
-      document.getElementById("wh-disc").style.transform = `rotate(${angle}deg)`;
+      const startAng = angle;
+      const targetAng = angle + 1080 + (360 - ((angle % 360) + slot * segAngle + segAngle / 2));
+      const t0 = performance.now();
+      const spinAnim = (now) => {
+        const p = Math.min(1, (now - t0) / 1800);
+        const ease = 1 - Math.pow(1 - p, 3.2);
+        angle = startAng + (targetAng - startAng) * ease;
+        drawRoulette(angle, p);
+        if (p < 1) requestAnimationFrame(spinAnim);
+      };
+      requestAnimationFrame(spinAnim);
+      [0, 120, 260, 420, 620, 860, 1140, 1450].forEach((ms) => setTimeout(() => Hub.playSfx("spin"), ms));
       setTimeout(() => {
         spinning = false;
         const payout = outcome === "green" ? whBets.green * 15 : whBets[outcome] * 2;
@@ -528,10 +633,82 @@
         const badge = outcome === "green" ? "0" : outcome === "red" ? "Đ" : "X";
         Hub.recordRound("wheel", wager, payout, `Về ô ${outcome}`, badge, outcome);
         document.getElementById("wh-result").innerHTML = `Về ô: <strong>${outcome.toUpperCase()}</strong> · ${net >= 0 ? `<span style="color:var(--green)">+${Hub.fmt(net)} xu</span>` : `<span style="color:var(--tai)">${Hub.fmt(net)} xu</span>`}`;
-        Hub.playBeep(net > 0 ? 920 : 250, 0.14);
+        Hub.playSfx(outcome === "green" && whBets.green > 0 ? "bigwin" : net > 0 ? "win" : wager > 0 ? "lose" : "reelStop");
         whBets = { red: 0, green: 0, black: 0 }; syncWH();
       }, 1850);
     }
+    function drawRoulette(deg, ballProg = 1) {
+      const cv = document.getElementById("wh-canvas");
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+      const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, r = w / 2 - 12;
+      ctx.clearRect(0, 0, w, h);
+
+      // Outer mahogany & brass bezel
+      const rimG = ctx.createRadialGradient(cx, cy, r - 18, cx, cy, r + 10);
+      rimG.addColorStop(0, "#3b1c0a");
+      rimG.addColorStop(0.55, "#8b5228");
+      rimG.addColorStop(0.85, "#fde68a");
+      rimG.addColorStop(1, "#451a03");
+      ctx.fillStyle = rimG;
+      ctx.beginPath(); ctx.arc(cx, cy, r + 8, 0, Math.PI * 2); ctx.fill();
+
+      // Rotating 15-pocket wheel
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((deg * Math.PI) / 180);
+      const seg = (Math.PI * 2) / 15;
+      for (let i = 0; i < 15; i++) {
+        const a0 = i * seg - Math.PI / 2;
+        const a1 = a0 + seg;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r - 12, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = i === 0 ? "#059669" : (i % 2 === 1 ? "#b91c1c" : "#111827");
+        ctx.fill();
+        ctx.strokeStyle = "#f6d38b";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Pocket number
+        ctx.save();
+        ctx.rotate(a0 + seg / 2);
+        ctx.fillStyle = "#fef3c7";
+        ctx.font = "900 13px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(i), r - 30, 0);
+        ctx.restore();
+      }
+      // Inner brass fret ring
+      ctx.beginPath(); ctx.arc(0, 0, r - 48, 0, Math.PI * 2);
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.restore();
+
+      // Orbiting 3D Ivory Ball
+      const ballRad = r - 18 - ballProg * 20;
+      const ballAng = -Math.PI / 2 - (1 - ballProg) * Math.PI * 8;
+      const bx = cx + Math.cos(ballAng) * ballRad;
+      const by = cy + Math.sin(ballAng) * ballRad;
+      const ballG = ctx.createRadialGradient(bx - 2, by - 2, 1, bx, by, 7);
+      ballG.addColorStop(0, "#ffffff");
+      ballG.addColorStop(0.6, "#e2e8f0");
+      ballG.addColorStop(1, "#64748b");
+      ctx.fillStyle = ballG;
+      ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill();
+
+      // 3D Center Brass Turret Hub
+      const hubG = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, 38);
+      hubG.addColorStop(0, "#fffbeb");
+      hubG.addColorStop(0.45, "#f59e0b");
+      hubG.addColorStop(0.85, "#78350f");
+      hubG.addColorStop(1, "#291204");
+      ctx.fillStyle = hubG;
+      ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    drawRoulette(0, 1);
     Hub.autoHandlers.wheel = { roll: runWheel };
   }
 
@@ -543,6 +720,7 @@
 
     root.innerHTML = `
       <section class="stage">
+        <div class="vip-table-crest"><div class="dealer-cam-pill" style="background-image:url('/static/img/card-xocdia.jpg');"></div><div class="vip-crest-text"><strong>XÓC ĐĨA TỨ LINH 3D</strong><span>Dealer Live · 4 Quân Vị Gốm</span></div></div>
         <div class="status-banner" id="xd-status">Đặt cửa Chẵn/Lẻ hoặc Tứ tử rồi nhấn Xóc Đĩa</div>
         <div class="bowl-area" id="xd-bowl">
           <div class="xd-coins" id="xd-coins">
@@ -594,6 +772,7 @@
       phase = "shaking";
       if (Hub.isPeekEnabled()) lid.classList.remove("open");
       bowl.classList.add("shaking");
+      Hub.playSfx("dice");
       try {
         const live = await Hub.getLiveRound("xocdia");
         pendingCoins = live.outcome.coins;
@@ -628,7 +807,7 @@
       Hub.recordRound("xocdia", total, payout, label, isEven ? "C" : "L", isEven ? "chan" : "le");
       document.getElementById("xd-result").innerHTML = `${label} · ${net >= 0 ? `<span style="color:var(--green)">+${Hub.fmt(net)} xu</span>` : `<span style="color:var(--tai)">${Hub.fmt(net)} xu</span>`}`;
       document.getElementById("xd-status").textContent = "Đặt cược cho phiên mới!";
-      Hub.playBeep(net > 0 ? 920 : 260, 0.12);
+      Hub.playSfx((reds === 4 || reds === 0) && payout > 0 ? "bigwin" : net > 0 ? "win" : total > 0 ? "lose" : "dice");
       xdBets = { chan: 0, le: 0, red4: 0, white4: 0, red3: 0, white3: 0 }; syncXD();
     }
 
@@ -648,10 +827,11 @@
     let rhBets = { rong: 0, tie: 0, ho: 0 };
     root.innerHTML = `
       <section class="stage">
+        <div class="vip-table-crest"><div class="dealer-cam-pill" style="background-image:url('/static/img/card-rongho.jpg');"></div><div class="vip-crest-text"><strong>HỔ RỒNG ĐẠI CHIẾN 3D</strong><span>Rồng Vàng vs Bạch Hổ · 1:1 / Hòa 1:8</span></div></div>
         <div class="status-banner" id="rh-status">Đặt cược Rồng / Hổ / Hòa — Tự chia bài khi hết 30s!</div>
         <div class="bac-table">
-          <div class="bac-hand"><div class="bac-label" style="color:var(--tai)">🐉 RỒNG</div><div class="card-row" id="rh-r"></div></div>
-          <div class="bac-hand"><div class="bac-label" style="color:var(--xiu)">🐯 HỔ</div><div class="card-row" id="rh-h"></div></div>
+          <div class="bac-hand"><div class="bac-label" style="color:var(--tai);font-size:15px;">🐉 RỒNG</div><div class="card-row" id="rh-r"></div></div>
+          <div class="bac-hand"><div class="bac-label" style="color:var(--xiu);font-size:15px;">🐯 HỔ</div><div class="card-row" id="rh-h"></div></div>
         </div>
         <div class="actions"><button class="btn" id="rh-reveal" style="display:none;">Mở Bài</button></div>
         <div class="result-readout" id="rh-result"></div>
@@ -698,6 +878,7 @@
       const usePeek = Hub.isPeekEnabled();
       document.getElementById("rh-r").innerHTML = cardHtml(cR, usePeek);
       document.getElementById("rh-h").innerHTML = cardHtml(cH, usePeek);
+      Hub.playSfx("card");
       document.getElementById("rh-result").textContent = "";
       const revBtn = document.getElementById("rh-reveal");
       revBtn.style.display = usePeek ? "inline-block" : "none";
@@ -715,7 +896,7 @@
         Hub.recordRound("rongho", wager, payout, `${cR.rank} vs ${cH.rank}`, winSide === "rong" ? "R" : winSide === "ho" ? "H" : "Hòa", winSide);
         document.getElementById("rh-result").innerHTML = `${winSide.toUpperCase()} (${cR.rank} vs ${cH.rank}) · ${net >= 0 ? `<span style="color:var(--green)">+${Hub.fmt(net)} xu</span>` : `<span style="color:var(--tai)">${Hub.fmt(net)} xu</span>`}`;
         document.getElementById("rh-status").textContent = "Đặt cược cho phiên mới!";
-        Hub.playBeep(net > 0 ? 920 : 260, 0.12);
+        Hub.playSfx(net > 0 ? (payout >= wager * 4 ? "bigwin" : "win") : wager > 0 ? "lose" : "card");
         rhBets = { rong: 0, tie: 0, ho: 0 }; syncRH();
         busy = false;
       };
@@ -736,10 +917,11 @@
     let phase = "idle", betAmt = 5000, wager = 0, deck = [], pHand = [], dHand = [];
     root.innerHTML = `
       <section class="stage">
+        <div style="font-size:11px;font-weight:900;letter-spacing:0.15em;color:rgba(250,204,21,0.82);border-bottom:1px solid rgba(250,204,21,0.28);padding-bottom:4px;">♠️ BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON ALL 17 ♥️</div>
         <div class="status-banner" id="bj-status">Đặt cược và nhấn Chia Bài (Mục tiêu 21 điểm)</div>
         <div class="bac-table">
-          <div class="bac-hand"><div class="bac-label">NHÀ CÁI (<span id="bj-d-score">0</span>)</div><div class="card-row" id="bj-d-cards"></div></div>
-          <div class="bac-hand"><div class="bac-label">BẠN (<span id="bj-p-score">0</span>)</div><div class="card-row" id="bj-p-cards"></div></div>
+          <div class="bac-hand"><div class="bac-label">🎩 NHÀ CÁI (<span id="bj-d-score">0</span>)</div><div class="card-row" id="bj-d-cards"></div></div>
+          <div class="bac-hand"><div class="bac-label">🃏 BẠN (<span id="bj-p-score">0</span>)</div><div class="card-row" id="bj-p-cards"></div></div>
         </div>
         <div class="result-readout" id="bj-result"></div>
       </section>
@@ -800,7 +982,7 @@
         Hub.recordRound("blackjack", wager, payout, `${msg} (${ps} vs ${ds})`, String(ps), net > 0 ? "win" : net === 0 ? "tie" : "lose");
         document.getElementById("bj-result").innerHTML = `<strong>${msg}</strong> (${ps} vs ${ds}) · ${net >= 0 ? `<span style="color:var(--green)">+${Hub.fmt(net)} xu</span>` : `<span style="color:var(--tai)">${Hub.fmt(net)} xu</span>`}`;
         document.getElementById("bj-status").textContent = net > 0 ? "Chúc mừng bạn thắng!" : "Sẵn sàng ván mới!";
-        Hub.playBeep(net > 0 ? 920 : 250, 0.12);
+        Hub.playSfx(msg === "XÌ DÁCH!" ? "bigwin" : net > 0 ? "win" : net === 0 ? "coin" : "lose");
       };
       if (!usePeek) settleBJ();
       else Hub.attachPeek(root, settleBJ);
@@ -815,6 +997,7 @@
       document.getElementById("bj-double").disabled = false;
       document.getElementById("bj-stand").disabled = false;
       document.getElementById("bj-deal").disabled = true;
+      Hub.playSfx("card");
       renderBJ(false);
       if (score(pHand) === 21) finishBJ();
     };
@@ -822,6 +1005,7 @@
       if (phase !== "playing") return;
       document.getElementById("bj-double").disabled = true;
       pHand.push(deck.pop());
+      Hub.playSfx("card");
       renderBJ(false);
       if (score(pHand) >= 21) finishBJ();
     };
@@ -868,19 +1052,21 @@
         const t = document.createElement("div");
         const isBomb = bombs.has(i), isOpen = opened.has(i);
         t.className = "mine-tile" + (isOpen ? " safe" : reveal && isBomb ? " boom" : "");
-        t.textContent = isOpen ? "💎" : reveal && isBomb ? "💣" : "";
+        const GEM_SVG = `<svg viewBox="0 0 64 64"><defs><linearGradient id="mg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="50%" stop-color="#10b981"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><polygon points="18,12 46,12 58,26 32,56 6,26" fill="url(#mg1)" stroke="#ecfdf5" stroke-width="2"/><polygon points="18,12 32,26 46,12" fill="#d1fae5" opacity="0.75"/><polygon points="6,26 32,26 32,56" fill="#047857" opacity="0.55"/></svg>`;
+        const BOMB_SVG = `<svg viewBox="0 0 64 64"><defs><radialGradient id="mb1" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#64748b"/><stop offset="55%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/></radialGradient></defs><circle cx="32" cy="36" r="19" fill="url(#mb1)" stroke="#ef4444" stroke-width="2"/><path d="M36 18q6-8 14-6" stroke="#f59e0b" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="51" cy="12" r="5" fill="#fde047"/><circle cx="25" cy="30" r="4" fill="#ffffff" opacity="0.28"/></svg>`;
+        t.innerHTML = isOpen ? GEM_SVG : reveal && isBomb ? BOMB_SVG : "";
         t.onclick = () => {
           if (!active || isOpen) return;
           if (isBomb) {
             active = false; renderGrid(true);
             Hub.recordRound("mines", wager, 0, `Dính bom (${opened.size}💎)`, "💣", "lose");
             document.getElementById("mn-result").innerHTML = `<span style="color:var(--tai)">💥 Dính bom! Mất ${Hub.fmt(wager)} xu</span>`;
-            btn.textContent = "Bắt Đầu"; Hub.playBeep(200, 0.16);
+            btn.textContent = "Bắt Đầu"; Hub.playSfx("boom");
           } else {
             opened.add(i); renderGrid(false);
             const mult = calcMult();
             btn.textContent = `Rút (${Hub.fmt(Math.floor(wager * mult))} xu · ${mult}x)`;
-            Hub.playBeep(780, 0.05);
+            Hub.playBeep(620 + opened.size * 55, 0.08); Hub.playSfx("coin");
           }
         };
         grid.appendChild(t);
@@ -902,7 +1088,7 @@
         active = false; renderGrid(true); Hub.win(payout);
         Hub.recordRound("mines", wager, payout, `Đào ${opened.size}💎 (${mult}x)`, `${mult}x`, "win");
         document.getElementById("mn-result").innerHTML = `<span style="color:var(--green)">💎 Chốt lời +${Hub.fmt(payout - wager)} xu (${mult}x)!</span>`;
-        btn.textContent = "Bắt Đầu"; Hub.playBeep(950, 0.14);
+        btn.textContent = "Bắt Đầu"; Hub.playSfx("bigwin");
       }
     };
     renderGrid(false);
@@ -912,19 +1098,19 @@
   function initCarrier() {
     const root = document.getElementById("view-carrier");
     let betAmt = 5000, active = false, wager = 0, mult = 1.0, rafId = null;
-    let plane = { x: 50, y: 90, vx: 2.2, vy: 0 };
+    let plane = { x: 58, y: 110, vx: 2.8, vy: 0 };
     let keys = { up: false, down: false, left: false, right: false };
     let items = [];
-    let ship = { x: 660, y: 205, w: 150, h: 26 };
+    let ship = { x: 960, y: 235, w: 185, h: 28 };
 
     root.innerHTML = `
       <section class="stage">
         <div class="status-banner" id="cr-status">Dùng nút điều khiển (hoặc phím mũi tên/WASD) ăn số X, né 💣 và hạ cánh lên thuyền!</div>
         <div class="av-canvas-wrap">
-          <canvas id="cr-canvas" width="840" height="270" style="touch-action:none;"></canvas>
-          <div class="av-mult" id="cr-mult" style="font-size:26px;">1.00x</div>
+          <canvas id="cr-canvas" width="1200" height="310" style="touch-action:none;"></canvas>
+          <div class="av-mult" id="cr-mult" style="font-size:28px;">1.00x</div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:460px;">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:620px;">
           <button type="button" class="btn" id="cr-left" style="padding:14px 6px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">⬅️ Chậm</button>
           <button type="button" class="btn btn-gold" id="cr-up" style="padding:14px 6px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">⬆️ Bay Lên</button>
           <button type="button" class="btn btn-gold" id="cr-down" style="padding:14px 6px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">⬇️ Hạ Xuống</button>
@@ -1007,10 +1193,10 @@
       ];
       for (let i = 0; i < 6; i++) {
         const b = bonuses[Math.floor(Math.random() * bonuses.length)];
-        items.push({ type: "x", x: 160 + i * 85 + Math.random() * 30, y: 40 + Math.random() * 145, r: 16, val: b.val, label: b.label, taken: false });
+        items.push({ type: "x", x: 190 + i * 118 + Math.random() * 45, y: 45 + Math.random() * 170, r: 17, val: b.val, label: b.label, taken: false });
       }
       for (let i = 0; i < 5; i++) {
-        items.push({ type: "bomb", x: 180 + i * 95 + Math.random() * 35, y: 38 + Math.random() * 155, r: 15, taken: false });
+        items.push({ type: "bomb", x: 215 + i * 130 + Math.random() * 45, y: 42 + Math.random() * 180, r: 16, taken: false });
       }
     }
 
@@ -1018,14 +1204,17 @@
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // Sky & Ocean
+      // Sky & Ocean (translucent overlay so 3D twilight ocean backdrop shines through)
       const sky = ctx.createLinearGradient(0, 0, 0, h - 42);
-      sky.addColorStop(0, "#0b1528");
-      sky.addColorStop(1, "#162a47");
+      sky.addColorStop(0, "rgba(11, 21, 40, 0.28)");
+      sky.addColorStop(1, "rgba(22, 42, 71, 0.08)");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h - 42);
 
-      ctx.fillStyle = "#0e3a5c";
+      const sea = ctx.createLinearGradient(0, h - 42, 0, h);
+      sea.addColorStop(0, "rgba(14, 58, 92, 0.72)");
+      sea.addColorStop(1, "rgba(6, 28, 48, 0.92)");
+      ctx.fillStyle = sea;
       ctx.fillRect(0, h - 42, w, 42);
 
       // Aircraft carrier ship + Glowing Landing Target (Điểm Tiếp Đáp)
@@ -1076,16 +1265,53 @@
           ctx.fillStyle = "#6ee7b7"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText(it.label, it.x, it.y);
         } else {
-          ctx.font = "22px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText("💣", it.x, it.y);
+          // 3D Spiked Naval Sea Mine
+          ctx.save();
+          ctx.translate(it.x, it.y);
+          const mg = ctx.createRadialGradient(-4, -4, 2, 0, 0, it.r);
+          mg.addColorStop(0, "#94a3b8"); mg.addColorStop(0.6, "#1e293b"); mg.addColorStop(1, "#020617");
+          ctx.fillStyle = mg;
+          ctx.beginPath(); ctx.arc(0, 0, it.r - 2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
         }
       }
 
-      // Plane
-      ctx.font = "28px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(crashMsg ? "💥" : "🛩️", plane.x, plane.y);
+      // Sleek 3D Metallic Fighter Jet with Glowing Afterburner
+      ctx.save();
+      ctx.translate(plane.x, plane.y);
+      if (crashMsg) {
+        const bg = ctx.createRadialGradient(0, 0, 3, 0, 0, 34);
+        bg.addColorStop(0, "#fffbeb"); bg.addColorStop(0.45, "#f97316"); bg.addColorStop(1, "rgba(220,38,38,0)");
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.rotate(Math.atan2(plane.vy, plane.vx) * 0.55);
+        // Afterburner flame
+        const fl = 14 + Math.random() * 10;
+        const fg = ctx.createLinearGradient(-16 - fl, 0, -14, 0);
+        fg.addColorStop(0, "rgba(56, 189, 248, 0)");
+        fg.addColorStop(0.5, "#38bdf8");
+        fg.addColorStop(1, "#fef08a");
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(-16 - fl, 0); ctx.lineTo(-14, 4); ctx.closePath(); ctx.fill();
+        // Metallic fuselage & swept delta wings
+        const jg = ctx.createLinearGradient(0, -12, 0, 12);
+        jg.addColorStop(0, "#f8fafc"); jg.addColorStop(0.5, "#94a3b8"); jg.addColorStop(1, "#334155");
+        ctx.fillStyle = jg;
+        ctx.beginPath();
+        ctx.moveTo(26, 0); ctx.lineTo(6, -5); ctx.lineTo(-8, -15); ctx.lineTo(-15, -14);
+        ctx.lineTo(-10, -4); ctx.lineTo(-18, -8); ctx.lineTo(-20, 0);
+        ctx.lineTo(-18, 8); ctx.lineTo(-10, 4); ctx.lineTo(-15, 14); ctx.lineTo(-8, 15); ctx.lineTo(6, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.2; ctx.stroke();
+        // Tinted cockpit canopy
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath(); ctx.ellipse(9, 0, 6, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
     }
 
     function endRound(win, msg) {
@@ -1098,7 +1324,7 @@
       Hub.recordRound("carrier", wager, payout, `${msg} (${mult.toFixed(2)}x)`, `${mult.toFixed(1)}x`, win ? "win" : "lose");
       resEl.innerHTML = `<strong>${msg}</strong> · ${net >= 0 ? `<span style="color:var(--green)">+${Hub.fmt(net)} xu</span>` : `<span style="color:var(--tai)">${Hub.fmt(net)} xu</span>`}`;
       statusEl.textContent = win ? `Hạ cánh thành công với ${mult.toFixed(2)}x!` : msg;
-      Hub.playBeep(win ? 950 : 210, 0.14);
+      Hub.playSfx(win ? (mult >= 3 ? "bigwin" : "win") : "boom");
     }
 
     function loop() {
@@ -1121,7 +1347,7 @@
           if (it.type === "x") {
             mult = Math.round((mult + it.val) * 100) / 100;
             multEl.textContent = `${mult.toFixed(2)}x`;
-            Hub.playBeep(820, 0.05);
+            Hub.playSfx("coin");
           } else {
             drawScene("💥");
             endRound(false, "💥 Đâm trúng bom!");
@@ -1153,13 +1379,13 @@
       const w = betAmt === "allin" ? Hub.getBalance() : betAmt;
       if (w <= 0 || !Hub.spend(w)) { statusEl.textContent = "Không đủ xu!"; return; }
       wager = w; mult = 1.0; multEl.textContent = "1.00x"; resEl.textContent = "";
-      plane = { x: 48, y: 95, vx: 2.2, vy: 0 };
+      plane = { x: 58, y: 110, vx: 2.8, vy: 0 };
       keys = { up: false, down: false, left: false, right: false };
       spawnLevel();
       active = true;
       startBtn.disabled = true;
       statusEl.textContent = "Đang bay! Ăn số X, né 💣 và đáp xuống tàu sân bay!";
-      Hub.playBeep(520, 0.08);
+      Hub.playSfx("spin");
       loop();
     };
 
@@ -1182,6 +1408,7 @@
 
     root.innerHTML = `
       <section class="stage">
+        <div style="font-size:11px;font-weight:900;letter-spacing:0.18em;color:#fde047;">★ LAS VEGAS JACKPOT ROYALE 777 ★</div>
         <div class="jackpot-box">👑 HŨ TÍCH LŨY: <span id="sl-jackpot">88,450,000</span> xu</div>
         <div class="status-banner" id="sl-status">Chọn mức cược rồi kéo hoặc bấm Cần Gạt bên phải để Quay Hũ!</div>
         <div class="slot-cabinet">
@@ -1195,6 +1422,7 @@
             <div class="lever-arm"><div class="lever-knob"></div></div>
           </div>
         </div>
+        <div style="font-size:11.5px;color:#fde68a;opacity:0.85;text-align:center;">👑👑👑 100x · 7️⃣7️⃣7️⃣ 50x · 💎💎💎 25x · 🔔🔔🔔 15x · Trùng 2: 2x</div>
         <div class="result-readout" id="sl-result"></div>
       </section>
       <section class="controls">
@@ -1229,7 +1457,7 @@
       spinning = true;
       document.getElementById("sl-result").textContent = "";
       [0, 1, 2].forEach((i) => document.getElementById(`sl-r${i}`).classList.add("spinning"));
-      Hub.playBeep(440, 0.08);
+      Hub.playSfx("reelStop"); [120, 240, 360, 500, 660, 840].forEach((ms) => setTimeout(() => Hub.playSfx("spin"), ms));
 
       const picks = [0, 1, 2].map(() => SYMS[Math.floor(Math.random() * SYMS.length)]);
       setTimeout(() => {
@@ -1253,7 +1481,7 @@
         Hub.recordRound("slots", wager, payout, `${picks.map((p) => p.icon).join("")} (${label})`, picks.map((p) => p.icon).join(""), mult > 0 ? "win" : "lose");
         document.getElementById("sl-result").innerHTML = `<strong>${label}</strong> · ${net >= 0 ? `<span style="color:var(--green)">+${Hub.fmt(net)} xu</span>` : `<span style="color:var(--tai)">${Hub.fmt(net)} xu</span>`}`;
         document.getElementById("sl-status").textContent = "Kéo cần gạt để quay tiếp!";
-        Hub.playBeep(mult > 0 ? 960 : 240, 0.14);
+        Hub.playSfx(mult >= 25 ? "bigwin" : mult > 0 ? "win" : "lose");
       }, 1100);
     }
 
@@ -1283,11 +1511,12 @@
 
     root.innerHTML = `
       <section class="stage">
+        <div class="vip-table-crest"><div class="dealer-cam-pill" style="background-image:url('/static/img/card-sicbo.jpg');"></div><div class="vip-crest-text"><strong>SICBO TÀI PHÚ · X88</strong><span>Cóc Tài Phú 3D · Tổng điểm tới 1:50</span></div></div>
         <div class="status-banner" id="sb-status">Sicbo Tài Phú — Chọn Tài/Xỉu, Bão (1:30), Đôi (1:8) hoặc Tổng Điểm (tới 1:50)!</div>
         <div class="sun-pit" id="sb-bowl">
-          <div class="dice auto-spin" id="sb-d0"></div>
-          <div class="dice auto-spin" id="sb-d1"></div>
-          <div class="dice auto-spin" id="sb-d2"></div>
+          <div class="dice" id="sb-d0"></div>
+          <div class="dice" id="sb-d1"></div>
+          <div class="dice" id="sb-d2"></div>
           <div class="bowl-lid open" id="sb-lid"><span>KÉO ĐỂ NẶN BÁT</span></div>
         </div>
         <div class="result-readout" id="sb-result"></div>
@@ -1311,7 +1540,7 @@
 
     const lid = document.getElementById("sb-lid"), bowl = document.getElementById("sb-bowl");
     const renderSBDice = (idx, val) => {
-      Hub.render3DDice(document.getElementById(`sb-d${idx}`), val);
+      Hub.render3DDice(document.getElementById(`sb-d${idx}`), val, idx);
     };
     [0, 1, 2].forEach((i) => {
       renderSBDice(i, pending[i]);
@@ -1369,7 +1598,7 @@
       Hub.recordRound("sicbo", total, payout, `${d1}-${d2}-${d3} (${label})`, String(sum), isTriple ? "B" : isTai ? "T" : "X");
       document.getElementById("sb-result").innerHTML = `${d1} + ${d2} + ${d3} = <strong>${label}</strong> · ${net >= 0 ? `<span style="color:var(--green)">+${Hub.fmt(net)} xu</span>` : `<span style="color:var(--tai)">${Hub.fmt(net)} xu</span>`}`;
       document.getElementById("sb-status").textContent = "Đặt cược cho phiên Sicbo mới!";
-      Hub.playBeep(net > 0 ? 940 : 260, 0.14);
+      Hub.playSfx(isTriple || net >= 50000 ? "bigwin" : net > 0 ? "win" : total > 0 ? "lose" : "dice");
       Object.keys(sbBets).forEach((k) => (sbBets[k] = 0)); syncSB();
     }
 
@@ -1380,6 +1609,7 @@
       if (Hub.isPeekEnabled()) lid.classList.remove("open");
       bowl.classList.add("shaking");
       [0, 1, 2].forEach((i) => document.getElementById(`sb-d${i}`).classList.add("spinning"));
+      Hub.playSfx("dice");
       try {
         const live = await Hub.getLiveRound("sicbo");
         pending = live.outcome.dice;
@@ -1403,8 +1633,574 @@
     lid.addEventListener("pointerup", stop); lid.addEventListener("pointercancel", stop);
   }
 
+  /* 13. QUYẾT CHIẾN GIÀNH TIỀN THƯỞNG (PG Wild Bounty Showdown - 3600 ĐƯỜNG) */
+  function initBounty() {
+    const root = document.getElementById("view-bounty");
+    const HEIGHTS = [3, 4, 5, 5, 4, 3];
+    const BET_STEPS = [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000];
+    const MULT_STEPS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
+
+    const SVG_ART = {
+      wild: `<svg viewBox="0 0 64 64"><defs><radialGradient id="wbWbg" cx="40%" cy="30%" r="70%"><stop offset="0%" stop-color="#fde68a"/><stop offset="65%" stop-color="#d97706"/><stop offset="100%" stop-color="#451a03"/></radialGradient><linearGradient id="wbW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffbeb"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><circle cx="32" cy="30" r="26" fill="url(#wbWbg)" opacity="0.35"/><path d="M16 44c2-8 30-8 32 0z" fill="#7c2d12"/><circle cx="32" cy="33" r="14" fill="#ffedd5" stroke="#78350f" stroke-width="1.8"/><path d="M21 30q3 8 0 13" stroke="#92400e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M43 30q-3 8 0 13" stroke="#92400e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M13 24c5-13 33-13 38 0l7 3c-11 4-41 4-52 0z" fill="#fffbeb" stroke="#b45309" stroke-width="2"/><path d="M17 23c4-7 26-7 30 0" stroke="#fde047" stroke-width="2.5" fill="none"/><polygon points="32,11 34,16 39,16 35,19 36,24 32,21 28,24 29,19 25,16 30,16" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/><circle cx="27" cy="33" r="2.1" fill="#1e293b"/><circle cx="37" cy="33" r="2.1" fill="#1e293b"/><path d="M28 39q4 3 8 0" stroke="#b91c1c" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="7" y="45" width="50" height="14" rx="5" fill="#78350f" stroke="#fde047" stroke-width="2.2"/><text x="32" y="55" text-anchor="middle" font-size="11" font-weight="900" fill="url(#wbW)" font-family="Georgia,serif">WILD</text></svg>`,
+      scatter: `<svg viewBox="0 0 64 64"><defs><linearGradient id="wbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="45%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs><circle cx="32" cy="27" r="25" fill="#fde047" opacity="0.28"/><polygon points="18,26 46,26 51,38 13,38" fill="url(#wbG)" stroke="#78350f" stroke-width="1.6"/><polygon points="10,35 34,35 38,46 6,46" fill="url(#wbG)" stroke="#78350f" stroke-width="1.6"/><polygon points="30,35 54,35 58,46 26,46" fill="url(#wbG)" stroke="#78350f" stroke-width="1.6"/><polygon points="23,14 41,14 45,25 19,25" fill="#fef08a" stroke="#92400e" stroke-width="1.5"/><line x1="25" y1="16" x2="39" y2="16" stroke="#fffbeb" stroke-width="1.8" opacity="0.85"/><rect x="4" y="45" width="56" height="14" rx="5" fill="#7f1d1d" stroke="#fde047" stroke-width="2"/><text x="32" y="55" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fef08a" font-family="Georgia,serif">SCATTER</text></svg>`,
+      bandit: `<svg viewBox="0 0 64 64"><defs><radialGradient id="wbBd" cx="40%" cy="30%" r="65%"><stop offset="0%" stop-color="#fed7aa"/><stop offset="100%" stop-color="#ea580c"/></radialGradient></defs><path d="M10 24q22-17 44 0l6 4c-15 5-41 5-56 0z" fill="#291204" stroke="#d97706" stroke-width="2"/><path d="M16 23q16 3 32 0" stroke="#f59e0b" stroke-width="2.5" fill="none"/><circle cx="32" cy="34" r="14" fill="url(#wbBd)" stroke="#451a03" stroke-width="1.8"/><path d="M18 35q14 5 28 0l-3 16H21z" fill="#dc2626" stroke="#450a0a" stroke-width="1.6"/><circle cx="27" cy="31" r="2.2" fill="#0f172a"/><circle cx="37" cy="31" r="2.2" fill="#0f172a"/><rect x="43" y="33" width="14" height="6" rx="2" fill="#fbbf24" stroke="#451a03" stroke-width="1.3"/><rect x="47" y="39" width="6" height="12" rx="2" fill="#78350f"/></svg>`,
+      gun: `<svg viewBox="0 0 64 64"><defs><linearGradient id="wbSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs><path d="M10 21h42l5 6-7 4H28l-5 8H13z" fill="url(#wbSteel)" stroke="#1e293b" stroke-width="2"/><rect x="23" y="20" width="13" height="10" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.6"/><path d="M15 34l-7 20c0 3 6 4 9 2l8-19z" fill="#92400e" stroke="#451a03" stroke-width="2"/><circle cx="30" cy="25" r="2.2" fill="#0f172a"/><line x1="14" y1="24" x2="48" y2="24" stroke="#ffffff" stroke-width="1.3" opacity="0.75"/></svg>`,
+      hat: `<svg viewBox="0 0 64 64"><defs><radialGradient id="wbHat" cx="40%" cy="25%" r="70%"><stop offset="0%" stop-color="#d8b4fe"/><stop offset="55%" stop-color="#9333ea"/><stop offset="100%" stop-color="#3b0764"/></radialGradient></defs><ellipse cx="32" cy="43" rx="28" ry="10" fill="url(#wbHat)" stroke="#f3e8ff" stroke-width="2"/><path d="M17 40c2-18 8-24 15-22c7-2 13 4 15 22z" fill="url(#wbHat)" stroke="#3b0764" stroke-width="2"/><path d="M17 37q15 5 30 0" stroke="#fde047" stroke-width="3.8" fill="none"/><rect x="28" y="35" width="8" height="6" rx="1.5" fill="#fbbf24" stroke="#78350f" stroke-width="1.3"/></svg>`,
+      bottle: `<svg viewBox="0 0 64 64"><defs><linearGradient id="wbBtl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="45%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/></linearGradient></defs><rect x="20" y="8" width="12" height="7" rx="2" fill="#fde68a" stroke="#78350f" stroke-width="1.5"/><path d="M21 15h10l8 13v22a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V28z" fill="url(#wbBtl)" stroke="#fffbeb" stroke-width="2"/><rect x="17" y="30" width="18" height="14" rx="2" fill="#78350f" stroke="#fde047" stroke-width="1.4"/><line x1="16" y1="29" x2="16" y2="49" stroke="#ffffff" stroke-width="1.5" opacity="0.55"/><rect x="40" y="36" width="15" height="17" rx="2.5" fill="#d97706" fill-opacity="0.75" stroke="#f1f5f9" stroke-width="2"/><rect x="42" y="42" width="11" height="9" fill="#fbbf24"/></svg>`,
+      A: `<svg viewBox="0 0 64 64"><defs><linearGradient id="wbLA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="55%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><text x="32" y="51" text-anchor="middle" font-size="49" font-weight="900" font-family="Georgia,serif" fill="url(#wbLA)" stroke="#451a03" stroke-width="3.2">A</text></svg>`,
+      K: `<svg viewBox="0 0 64 64"><defs><linearGradient id="wbLK" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fecaca"/><stop offset="55%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient></defs><text x="32" y="51" text-anchor="middle" font-size="49" font-weight="900" font-family="Georgia,serif" fill="url(#wbLK)" stroke="#450a0a" stroke-width="3.2">K</text></svg>`,
+      Q: `<svg viewBox="0 0 64 64"><defs><linearGradient id="wbLQ" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bbf7d0"/><stop offset="55%" stop-color="#22c55e"/><stop offset="100%" stop-color="#14532d"/></linearGradient></defs><text x="32" y="49" text-anchor="middle" font-size="47" font-weight="900" font-family="Georgia,serif" fill="url(#wbLQ)" stroke="#052e16" stroke-width="3.2">Q</text></svg>`,
+      J: `<svg viewBox="0 0 64 64"><defs><linearGradient id="wbLJ" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bfdbfe"/><stop offset="55%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><text x="32" y="50" text-anchor="middle" font-size="48" font-weight="900" font-family="Georgia,serif" fill="url(#wbLJ)" stroke="#0f172a" stroke-width="3.2">J</text></svg>`,
+    };
+
+    const SYMBOLS = [
+      { id: "bandit", label: "Cao Bồi", pays: [10, 20, 30, 50], weight: 6 },
+      { id: "gun", label: "Súng Lục", pays: [8, 15, 20, 30], weight: 8 },
+      { id: "hat", label: "Mũ Cao Bồi", pays: [6, 10, 15, 20], weight: 10 },
+      { id: "bottle", label: "Whiskey", pays: [5, 8, 12, 15], weight: 11 },
+      { id: "A", label: "A", pays: [3, 5, 8, 10], weight: 15 },
+      { id: "K", label: "K", pays: [3, 5, 8, 10], weight: 15 },
+      { id: "Q", label: "Q", pays: [2, 4, 6, 8], weight: 16 },
+      { id: "J", label: "J", pays: [2, 4, 6, 8], weight: 16 },
+      { id: "scatter", label: "Scatter", pays: [0, 0, 0, 0], weight: 3 },
+    ];
+    const PAY_MAP = {};
+    SYMBOLS.forEach((s) => (PAY_MAP[s.id] = s));
+    const WILD_SYM = { id: "wild", label: "WILD" };
+
+    let betAmt = 5000, busy = false, isRolling = false, quickStop = false, turbo = false;
+    let freeSpins = 0, fsWager = 0;
+    let autoLeft = 0, autoInfinite = false, stopOnFS = true, selectedAutoOpt = 30;
+    let grid = [];
+
+    root.innerHTML = `
+      <section class="wb-stage" id="wb-stage">
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;width:100%;flex-wrap:wrap;">
+          <div class="dealer-cam-pill" style="background-image:url('/static/img/card-bounty.jpg');" title="Wild Bounty Sheriff"></div>
+          <div class="wb-mult-plaque" id="wb-mult-bar" style="flex:1;"></div>
+        </div>
+
+        <div class="wb-saloon-wrap">
+          <div class="wb-arch-label left">3600 ĐƯỜNG</div>
+          <div class="wb-arch-label right">3600 ĐƯỜNG</div>
+          <div class="wb-board" id="wb-board" title="Chạm vào bảng khi đang quay để dừng nhanh"></div>
+          <button type="button" class="wb-buy-badge" id="wb-buy-open">
+            TÍNH NĂNG<br/>MUA
+          </button>
+        </div>
+
+        <div class="wb-horseshoe-bar">
+          <div class="wb-horseshoe-icon">Ω</div>
+          <span id="wb-status">🤠 WILD với Biểu tượng Khung Vàng (guồng 3 &amp; 4)!</span>
+        </div>
+
+        <div class="wb-pg-pills">
+          <div class="wb-pill"><span>👤 Ví</span><span id="wb-bal">0</span></div>
+          <div class="wb-pg-shield" id="wb-fs-badge">PG · 3600</div>
+          <div class="wb-pill"><span>💲 Cược</span><span id="wb-bet-lbl">5,000</span></div>
+        </div>
+
+        <div class="result-readout" id="wb-result" style="min-height:20px;"></div>
+
+        <div class="wb-deck">
+          <button type="button" class="wb-round-btn" id="wb-turbo" title="Bật/Tắt Quay Nhanh">
+            <span>⚡</span><span class="sub" id="wb-turbo-lbl">CHẬM</span>
+          </button>
+          <button type="button" class="wb-round-btn" id="wb-bet-minus" title="Giảm mức cược">−</button>
+          <button type="button" class="wb-spin-btn" id="wb-spin" title="Quay (hoặc bấm Phím cách)">⟳</button>
+          <button type="button" class="wb-round-btn" id="wb-bet-plus" title="Tăng mức cược">+</button>
+          <button type="button" class="wb-round-btn" id="wb-auto-open" title="Cài đặt Quay Tự Động">
+            <span>🔁</span><span class="sub" id="wb-auto-lbl">TỰ ĐỘNG</span>
+          </button>
+          <button type="button" class="wb-round-btn" id="wb-info-btn" title="Luật &amp; Bảng trả thưởng">
+            <span>ℹ</span><span class="sub">LUẬT</span>
+          </button>
+        </div>
+
+        <div id="wb-rules-box" style="display:none;width:100%;max-width:540px;background:rgba(0,0,0,0.68);border:1.5px solid #925c28;border-radius:12px;padding:10px 12px;font-size:12px;color:#e5d3b3;line-height:1.55;">
+          <strong style="color:#fde047">Quyết Chiến Giành Tiền Thưởng (3,600 đường):</strong><br/>
+          • 6 guồng xếp tầng (3-4-5-5-4-3). Thắng liên tiếp từ trái sang phải từ 3 guồng trở lên.<br/>
+          • <strong>Khung Vàng</strong> (guồng 3 &amp; 4) khi trúng sẽ biến thành <strong>WILD</strong> cho lượt rơi kế tiếp.<br/>
+          • Mỗi lượt nổ liên hoàn nhân đôi hệ số (<strong>x1 → x2 → x4 → ... → x1,024</strong>).<br/>
+          • <strong>3+ SCATTER</strong> tặng <strong>10 Vòng Quay Miễn Phí</strong> (+2 mỗi Scatter thêm), khởi đầu từ <strong>x8</strong>! Tối đa thắng <strong>5,000x</strong>.
+        </div>
+      </section>
+
+      <section class="controls">
+        <div class="chips">${chipButtonsHtml("data-wbv")}</div>
+      </section>
+
+      <!-- Modal Quay Tự Động -->
+      <div class="wb-modal-backdrop" id="wb-auto-modal">
+        <div class="wb-modal">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:16px;color:#fde047;">🔁 Quay Tự Động</strong>
+            <button type="button" class="btn" id="wb-auto-close" style="padding:3px 9px;">✕</button>
+          </div>
+          <div style="font-size:12px;color:#e5d3b3;margin-top:6px;">Chọn số vòng máy tự động quay liên tục:</div>
+          <div class="wb-auto-grid" id="wb-auto-opts">
+            <button type="button" class="wb-auto-opt" data-cnt="10">10 vòng</button>
+            <button type="button" class="wb-auto-opt selected" data-cnt="30">30 vòng</button>
+            <button type="button" class="wb-auto-opt" data-cnt="50">50 vòng</button>
+            <button type="button" class="wb-auto-opt" data-cnt="80">80 vòng</button>
+            <button type="button" class="wb-auto-opt" data-cnt="98">98 vòng</button>
+            <button type="button" class="wb-auto-opt" data-cnt="inf">∞ Vô hạn</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#fde68a;margin-bottom:12px;cursor:pointer;">
+            <input type="checkbox" id="wb-stop-fs-chk" checked />
+            Dừng tự động khi kích hoạt Vòng Quay Miễn Phí
+          </label>
+          <button type="button" class="btn btn-gold" id="wb-auto-start" style="width:100%;padding:10px;font-size:14px;">▶ BẮT ĐẦU QUAY TỰ ĐỘNG</button>
+        </div>
+      </div>
+
+      <!-- Modal Tính Năng Mua -->
+      <div class="wb-modal-backdrop" id="wb-buy-modal">
+        <div class="wb-modal">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:16px;color:#fde047;">💰 Tính Năng Mua</strong>
+            <button type="button" class="btn" id="wb-buy-close" style="padding:3px 9px;">✕</button>
+          </div>
+          <p style="font-size:13px;color:#f3e8d2;margin:10px 0;line-height:1.5;">
+            Mua ngay <strong>10 Vòng Quay Miễn Phí</strong> (đảm bảo ra ít nhất 3 SCATTER, khởi đầu hệ số <strong>x8</strong>) với giá <strong>75x</strong> tiền cược:
+          </p>
+          <div style="text-align:center;font-size:20px;font-weight:900;color:#fde047;margin:10px 0;padding:8px;background:rgba(0,0,0,0.45);border-radius:10px;border:1px solid #d4943e;" id="wb-buy-price"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+            <button type="button" class="btn" id="wb-buy-cancel">Hủy</button>
+            <button type="button" class="btn btn-gold" id="wb-buy-confirm">⚡ Bắt đầu</button>
+          </div>
+        </div>
+      </div>`;
+
+    const stageEl = document.getElementById("wb-stage");
+    const boardEl = document.getElementById("wb-board");
+    const statusEl = document.getElementById("wb-status");
+    const resEl = document.getElementById("wb-result");
+    const spinBtn = document.getElementById("wb-spin");
+    const balEl = document.getElementById("wb-bal");
+    const betLblEl = document.getElementById("wb-bet-lbl");
+    const fsBadgeEl = document.getElementById("wb-fs-badge");
+    const autoModal = document.getElementById("wb-auto-modal");
+    const buyModal = document.getElementById("wb-buy-modal");
+
+    function syncTopStats() {
+      balEl.textContent = Hub.fmt(Hub.getBalance());
+      const curBet = betAmt === "allin" ? Hub.getBalance() : betAmt;
+      betLblEl.textContent = Hub.fmt(curBet);
+      if (freeSpins > 0) {
+        fsBadgeEl.textContent = `🎁 FS: ${freeSpins}`;
+        stageEl.classList.add("is-freespin");
+      } else {
+        fsBadgeEl.textContent = "PG · 3600";
+        stageEl.classList.remove("is-freespin");
+      }
+      if (autoInfinite || autoLeft > 0) {
+        spinBtn.classList.add("auto-mode");
+        spinBtn.innerHTML = `<span>${autoInfinite ? "∞" : autoLeft}</span><span style="font-size:9px;letter-spacing:0.05em;">DỪNG</span>`;
+        document.getElementById("wb-auto-open").classList.add("active");
+        document.getElementById("wb-auto-lbl").textContent = autoInfinite ? "∞" : `${autoLeft}v`;
+      } else {
+        spinBtn.classList.remove("auto-mode");
+        spinBtn.textContent = "⟳";
+        document.getElementById("wb-auto-open").classList.remove("active");
+        document.getElementById("wb-auto-lbl").textContent = "TỰ ĐỘNG";
+      }
+    }
+
+    function selectBetChip(val) {
+      betAmt = val;
+      root.querySelectorAll("[data-wbv]").forEach((x) => {
+        x.classList.toggle("selected", String(x.dataset.wbv) === String(val));
+      });
+      syncTopStats();
+    }
+
+    root.querySelectorAll("[data-wbv]").forEach((b) => (b.onclick = () => {
+      if (busy || freeSpins > 0) return;
+      selectBetChip(b.dataset.wbv === "allin" ? "allin" : Number(b.dataset.wbv));
+    }));
+
+    document.getElementById("wb-bet-minus").onclick = () => {
+      if (busy || freeSpins > 0) return;
+      const cur = betAmt === "allin" ? BET_STEPS[BET_STEPS.length - 1] : betAmt;
+      const prev = [...BET_STEPS].reverse().find((v) => v < cur) || BET_STEPS[0];
+      selectBetChip(prev);
+    };
+    document.getElementById("wb-bet-plus").onclick = () => {
+      if (busy || freeSpins > 0) return;
+      const cur = betAmt === "allin" ? BET_STEPS[BET_STEPS.length - 1] : betAmt;
+      const next = BET_STEPS.find((v) => v > cur) || BET_STEPS[BET_STEPS.length - 1];
+      selectBetChip(next);
+    };
+
+    document.getElementById("wb-turbo").onclick = (e) => {
+      turbo = !turbo;
+      e.currentTarget.classList.toggle("active", turbo);
+      document.getElementById("wb-turbo-lbl").textContent = turbo ? "NHANH" : "CHẬM";
+    };
+    document.getElementById("wb-info-btn").onclick = () => {
+      const box = document.getElementById("wb-rules-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    };
+
+    function pickSym(col) {
+      const totalW = SYMBOLS.reduce((a, s) => a + s.weight, 0);
+      let r = Math.random() * totalW;
+      let chosen = SYMBOLS[0];
+      for (const s of SYMBOLS) {
+        r -= s.weight;
+        if (r <= 0) { chosen = s; break; }
+      }
+      const isGold = (col === 2 || col === 3) && chosen.id !== "scatter" && Math.random() < 0.28;
+      return { id: chosen.id, label: chosen.label, gold: isGold };
+    }
+
+    function genGrid(forceScatters = 0) {
+      const g = HEIGHTS.map((h, c) => Array.from({ length: h }, () => pickSym(c)));
+      if (forceScatters > 0) {
+        const cols = [0, 1, 2, 4, 5].sort(() => Math.random() - 0.5).slice(0, forceScatters);
+        cols.forEach((c) => {
+          const r = Math.floor(Math.random() * HEIGHTS[c]);
+          g[c][r] = { id: "scatter", label: "Scatter", gold: false };
+        });
+      }
+      return g;
+    }
+
+    function cellHtml(cell, extraCls = "") {
+      const cls = [
+        "wb-cell",
+        cell.gold ? "gold-frame" : "",
+        cell.id === "wild" ? "is-wild" : "",
+        cell.id === "scatter" ? "is-scatter" : "",
+        extraCls,
+      ].filter(Boolean).join(" ");
+      return `<div class="${cls}">${SVG_ART[cell.id] || cell.id}</div>`;
+    }
+
+    function renderColumn(c, colCells, spinState = "", winRows = null, morphRows = null) {
+      const colEl = boardEl.children[c];
+      if (!colEl) return;
+      colEl.className = `wb-col${spinState ? " " + spinState : ""}`;
+      colEl.innerHTML = `<div class="wb-reel-track">${colCells.map((cell, r) => {
+        const extras = [];
+        if (winRows && winRows.has(r)) extras.push("win-pop");
+        if (morphRows && morphRows.has(r)) extras.push("morph-wild");
+        return cellHtml(cell, extras.join(" "));
+      }).join("")}</div>`;
+    }
+
+    function renderGrid(winSet = new Set(), morphSet = new Set()) {
+      if (boardEl.children.length !== 6) {
+        boardEl.innerHTML = HEIGHTS.map(() => `<div class="wb-col"></div>`).join("");
+      }
+      for (let c = 0; c < 6; c++) {
+        const winRows = new Set();
+        const morphRows = new Set();
+        for (let r = 0; r < grid[c].length; r++) {
+          if (winSet.has(`${c}:${r}`)) winRows.add(r);
+          if (morphSet.has(`${c}:${r}`)) morphRows.add(r);
+        }
+        renderColumn(c, grid[c], "", winRows, morphRows);
+      }
+    }
+
+    function renderMultBar(curMult) {
+      const bar = document.getElementById("wb-mult-bar");
+      const idx = Math.max(0, MULT_STEPS.indexOf(curMult));
+      const wrap = (i) => MULT_STEPS[(i + MULT_STEPS.length) % MULT_STEPS.length];
+      const vals = [wrap(idx - 2), wrap(idx - 1), curMult, wrap(idx + 1), wrap(idx + 2)];
+      bar.innerHTML = vals.map((m, i) => {
+        const cls = i === 2 ? "wb-mult-step cur" : (m >= 512 ? "wb-mult-step hot" : "wb-mult-step");
+        return `<span class="${cls}">x${m}</span>`;
+      }).join("");
+    }
+
+    function evaluateGrid(g, wager, mult) {
+      const winCells = new Set();
+      let baseWin = 0;
+      const hitNames = [];
+      for (const sym of SYMBOLS) {
+        if (sym.id === "scatter") continue;
+        let streak = 0, ways = 1;
+        const matchedPerCol = [];
+        for (let c = 0; c < 6; c++) {
+          const idxs = [];
+          g[c].forEach((cell, r) => {
+            if (cell.id === sym.id || cell.id === "wild") idxs.push(r);
+          });
+          if (idxs.length > 0) {
+            streak++;
+            ways *= idxs.length;
+            matchedPerCol.push(idxs);
+          } else break;
+        }
+        if (streak >= 3) {
+          const payUnits = sym.pays[streak - 3];
+          const winAmt = Math.floor((wager / 20) * payUnits * ways * mult);
+          baseWin += winAmt;
+          hitNames.push(`${sym.label} x${streak}(${ways}đ)`);
+          matchedPerCol.forEach((idxs, c) => idxs.forEach((r) => winCells.add(`${c}:${r}`)));
+        }
+      }
+      return { winCells, winAmt: baseWin, hitNames };
+    }
+
+    const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+
+    async function animateSpinReels(targetGrid) {
+      isRolling = true;
+      quickStop = false;
+      if (boardEl.children.length !== 6) {
+        boardEl.innerHTML = HEIGHTS.map(() => `<div class="wb-col"></div>`).join("");
+      }
+      const locked = Array(6).fill(false);
+      // Roll symbol preview ticks smoothly while spinning
+      let tickParity = 0;
+      const tickTimer = setInterval(() => {
+        if ((tickParity++ % 2) === 0) Hub.playSfx("spin");
+        for (let c = 0; c < 6; c++) {
+          if (locked[c]) continue;
+          const blurCells = Array.from({ length: HEIGHTS[c] }, () => pickSym(c));
+          renderColumn(c, blurCells, "spinning");
+        }
+      }, turbo ? 65 : 105);
+
+      // Slow initial roll so all 6 reels visibly spin before stopping left-to-right
+      const initWait = turbo ? 320 : 1050;
+      const elapsedStart = Date.now();
+      while (!quickStop && Date.now() - elapsedStart < initWait) {
+        await sleep(50);
+      }
+
+      let scattersSeen = 0;
+      for (let c = 0; c < 6; c++) {
+        locked[c] = true;
+        renderColumn(c, targetGrid[c], "landed");
+        const scInCol = targetGrid[c].some((x) => x.id === "scatter");
+        Hub.playSfx(scInCol ? "scatter" : "reelStop");
+        scattersSeen += targetGrid[c].filter((x) => x.id === "scatter").length;
+        if (c < 5) {
+          let gap = turbo ? 90 : 340;
+          if (!turbo && !quickStop && scattersSeen >= 2) gap = 620;
+          if (quickStop) gap = 45;
+          const stepStart = Date.now();
+          while (!quickStop && Date.now() - stepStart < gap) {
+            await sleep(40);
+          }
+          if (quickStop && gap > 55) await sleep(45);
+        }
+      }
+      clearInterval(tickTimer);
+      isRolling = false;
+    }
+
+    boardEl.onclick = () => {
+      if (isRolling) quickStop = true;
+    };
+
+    async function runSpin(isBuyFeature = false) {
+      if (busy) return;
+      let wager = 0;
+      const isFS = freeSpins > 0;
+      if (isFS) {
+        freeSpins -= 1;
+        wager = fsWager;
+      } else {
+        const base = betAmt === "allin" ? Hub.getBalance() : betAmt;
+        const cost = isBuyFeature ? base * 75 : base;
+        if (base <= 0 || !Hub.spend(cost)) {
+          statusEl.textContent = "⚠️ Không đủ xu để đặt cược!";
+          autoLeft = 0;
+          autoInfinite = false;
+          syncTopStats();
+          return;
+        }
+        wager = base;
+        fsWager = base;
+      }
+
+      busy = true;
+      resEl.textContent = "";
+      statusEl.textContent = isFS ? "🔥 Vòng Quay Miễn Phí đang quay..." : "🤠 Các guồng đang quay...";
+      syncTopStats();
+
+      grid = genGrid(isBuyFeature ? 3 : 0);
+      let mult = isFS ? 8 : 1;
+      renderMultBar(mult);
+      Hub.playSfx("spin");
+
+      await animateSpinReels(grid);
+
+      const popMs = turbo ? 280 : 820;
+      const dropMs = turbo ? 220 : 620;
+      let roundWin = 0;
+      const maxWinCap = wager * 5000;
+
+      while (true) {
+        await sleep(turbo ? 120 : 360);
+        const { winCells, winAmt, hitNames } = evaluateGrid(grid, wager, mult);
+        if (winCells.size === 0) break;
+
+        roundWin = Math.min(maxWinCap, roundWin + winAmt);
+        renderGrid(winCells);
+        statusEl.textContent = `🔥 Nổ ${hitNames.slice(0, 2).join(", ")} · Hệ số x${mult} (+${Hub.fmt(winAmt)} xu)!`;
+        Hub.playSfx(winAmt >= wager * 10 ? "bigwin" : "win");
+        if (roundWin >= maxWinCap) {
+          statusEl.textContent = `💥 CHẠM TRẦN THẮNG TỐI ĐA 5,000x (+${Hub.fmt(roundWin)} xu)!`;
+          break;
+        }
+
+        await sleep(popMs);
+        const morphSet = new Set();
+        for (let c = 0; c < 6; c++) {
+          const kept = [];
+          for (let r = 0; r < grid[c].length; r++) {
+            const key = `${c}:${r}`;
+            if (winCells.has(key)) {
+              if (grid[c][r].gold) {
+                kept.push({ ...WILD_SYM, gold: false, _justMorphed: true });
+              }
+            } else {
+              kept.push(grid[c][r]);
+            }
+          }
+          while (kept.length < HEIGHTS[c]) kept.unshift(pickSym(c));
+          kept.forEach((cell, r) => {
+            if (cell._justMorphed) {
+              delete cell._justMorphed;
+              morphSet.add(`${c}:${r}`);
+            }
+          });
+          grid[c] = kept;
+        }
+        mult = Math.min(1024, mult * 2);
+        renderMultBar(mult);
+        renderGrid(new Set(), morphSet);
+        if (morphSet.size > 0) { statusEl.textContent = "✨ Khung Vàng biến thành WILD! Tiếp tục rơi..."; Hub.playSfx("morph"); }
+        await sleep(dropMs);
+      }
+
+      let scCount = 0;
+      grid.forEach((col) => col.forEach((c) => { if (c.id === "scatter") scCount++; }));
+      if (scCount >= 3) {
+        const addFS = 10 + (scCount - 3) * 2;
+        freeSpins += addFS;
+        statusEl.textContent = `🏆 ${scCount} SCATTER! Nhận +${addFS} Vòng Quay Miễn Phí (khởi đầu x8)!`;
+        Hub.playSfx("bigwin");
+        if (stopOnFS && (autoLeft > 0 || autoInfinite)) {
+          autoLeft = 0;
+          autoInfinite = false;
+        }
+      } else if (roundWin === 0) {
+        statusEl.textContent = "🤠 WILD với Biểu tượng Khung Vàng (guồng 3 & 4)!";
+      }
+
+      const costPaid = isFS ? 0 : (isBuyFeature ? wager * 75 : wager);
+      if (roundWin > 0) Hub.win(roundWin);
+      Hub.recordRound("bounty", costPaid, roundWin, `Thắng ${Hub.fmt(roundWin)} xu (x${mult})`, roundWin > 0 ? `x${mult}` : "0", roundWin > costPaid ? "win" : "lose");
+      resEl.innerHTML = roundWin > 0
+        ? `Tổng thắng vòng: <strong style="color:#4ade80">+${Hub.fmt(roundWin)} xu</strong>`
+        : `<span style="color:#d6b48a">Chưa có đường thắng — thử tiếp!</span>`;
+      busy = false;
+      syncTopStats();
+
+      if (freeSpins > 0) {
+        await sleep(turbo ? 320 : 850);
+        runSpin(false);
+      } else if (autoInfinite || autoLeft > 0) {
+        if (!autoInfinite) autoLeft = Math.max(0, autoLeft - 1);
+        syncTopStats();
+        if (autoInfinite || autoLeft > 0) {
+          await sleep(turbo ? 280 : 750);
+          runSpin(false);
+        }
+      }
+    }
+
+    spinBtn.onclick = () => {
+      if (isRolling) {
+        quickStop = true;
+        return;
+      }
+      if (autoLeft > 0 || autoInfinite) {
+        autoLeft = 0;
+        autoInfinite = false;
+        syncTopStats();
+        statusEl.textContent = "⏹️ Đã dừng chế độ Quay Tự Động.";
+        return;
+      }
+      runSpin(false);
+    };
+
+    // Auto Spin Modal wiring
+    document.getElementById("wb-auto-open").onclick = () => {
+      if (autoLeft > 0 || autoInfinite) {
+        autoLeft = 0;
+        autoInfinite = false;
+        syncTopStats();
+        statusEl.textContent = "⏹️ Đã tắt Quay Tự Động.";
+        return;
+      }
+      autoModal.classList.add("open");
+    };
+    document.getElementById("wb-auto-close").onclick = () => autoModal.classList.remove("open");
+    document.querySelectorAll("#wb-auto-opts .wb-auto-opt").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("#wb-auto-opts .wb-auto-opt").forEach((x) => x.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedAutoOpt = btn.dataset.cnt;
+      };
+    });
+    document.getElementById("wb-auto-start").onclick = () => {
+      stopOnFS = document.getElementById("wb-stop-fs-chk").checked;
+      if (selectedAutoOpt === "inf") {
+        autoInfinite = true;
+        autoLeft = 0;
+      } else {
+        autoInfinite = false;
+        autoLeft = Number(selectedAutoOpt) || 10;
+      }
+      autoModal.classList.remove("open");
+      syncTopStats();
+      if (!busy) runSpin(false);
+    };
+
+    // Buy Feature Modal wiring
+    document.getElementById("wb-buy-open").onclick = () => {
+      if (busy || freeSpins > 0) return;
+      const base = betAmt === "allin" ? Hub.getBalance() : betAmt;
+      document.getElementById("wb-buy-price").textContent = `${Hub.fmt(base * 75)} xu`;
+      buyModal.classList.add("open");
+    };
+    document.getElementById("wb-buy-close").onclick = () => buyModal.classList.remove("open");
+    document.getElementById("wb-buy-cancel").onclick = () => buyModal.classList.remove("open");
+    document.getElementById("wb-buy-confirm").onclick = () => {
+      buyModal.classList.remove("open");
+      if (!busy && freeSpins === 0) runSpin(true);
+    };
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && document.getElementById("view-bounty").classList.contains("active")) {
+        const tag = (document.activeElement || {}).tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        e.preventDefault();
+        if (isRolling) quickStop = true;
+        else if (!busy) runSpin(false);
+      }
+    });
+
+    grid = genGrid(0);
+    renderMultBar(1);
+    renderGrid();
+    syncTopStats();
+    setInterval(() => {
+      if (root.classList.contains("active")) balEl.textContent = Hub.fmt(Hub.getBalance());
+    }, 1000);
+  }
+
   initBaccarat(); initAviator(); initPoker(); initBauCua(); initWheel();
-  initXocDia(); initRongHo(); initBlackjack(); initMines(); initCarrier(); initSlots(); initSicbo();
+  initXocDia(); initRongHo(); initBlackjack(); initMines(); initCarrier(); initSlots(); initSicbo(); initBounty();
 
   // Ensure Poker, Blackjack, Mines, Carrier also auto-run live sessions when idle
   Hub.autoHandlers.poker = {

@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>Luxury Game Hub — Giải Trí Xu Ảo</title>
   <style>
     :root {
@@ -22,20 +22,21 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       background:
-        radial-gradient(circle at 50% 0%, rgba(168, 24, 24, 0.42), transparent 52%),
-        radial-gradient(circle at 18% 30%, rgba(147, 51, 234, 0.16), transparent 40%),
-        radial-gradient(circle at 82% 30%, rgba(245, 185, 66, 0.14), transparent 40%),
-        linear-gradient(180deg, #240709 0%, #0d0305 65%, #070203 100%);
+        radial-gradient(ellipse at 50% -10%, rgba(220, 38, 38, 0.34), transparent 50%),
+        radial-gradient(circle at 12% 28%, rgba(168, 85, 247, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 28%, rgba(245, 158, 11, 0.16), transparent 42%),
+        linear-gradient(180deg, #1b0509 0%, #090204 65%, #040102 100%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12px 14px 86px;
+      padding: 10px 18px 92px;
+      overflow-x: hidden;
     }
     .container {
       width: 100%;
-      max-width: 1180px;
+      max-width: 100%;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -996,6 +997,377 @@
       box-shadow: 0 0 18px rgba(245,185,66,0.25);
     }
 
+    /* Quyết Chiến Giành Tiền Thưởng (PG Wild Bounty Showdown 3-4-5-5-4-3) */
+    .wb-stage {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(125, 211, 252, 0.22) 0%, rgba(251, 191, 36, 0.14) 24%, transparent 52%),
+        linear-gradient(180deg, #2d1b12 0%, #3d2110 38%, #2a1409 74%, #1a0c05 100%);
+      border: 3px solid #c28538;
+      border-radius: 24px;
+      padding: 12px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      box-shadow: inset 0 0 48px rgba(0,0,0,0.8), 0 18px 40px rgba(0,0,0,0.7);
+    }
+    .wb-stage.is-freespin {
+      border-color: #facc15;
+      background:
+        radial-gradient(ellipse at 50% 10%, rgba(250, 204, 21, 0.25), transparent 55%),
+        linear-gradient(180deg, #3b1109 0%, #5b180b 45%, #280a04 100%);
+    }
+    .wb-mult-plaque {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(180deg, #8b5228 0%, #572e13 55%, #3b1c09 100%);
+      border: 3px solid #d4943e;
+      border-radius: 999px 999px 36px 36px;
+      padding: 6px 20px;
+      box-shadow: inset 0 2px 6px rgba(254, 240, 138, 0.3), 0 8px 18px rgba(0,0,0,0.65);
+    }
+    .wb-mult-plaque::before,
+    .wb-mult-plaque::after {
+      content: "•";
+      color: #fcd34d;
+      font-size: 14px;
+      opacity: 0.75;
+    }
+    .wb-mult-step {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14px;
+      font-weight: 900;
+      color: #d9a066;
+      opacity: 0.65;
+      transition: transform 0.25s, color 0.25s;
+    }
+    .wb-mult-step.hot { color: #f87171; opacity: 0.85; }
+    .wb-mult-step.cur {
+      font-size: 28px;
+      line-height: 1;
+      padding: 2px 14px;
+      border-radius: 14px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.25), rgba(45, 22, 8, 0.9));
+      border: 2px solid #facc15;
+      color: #fde047;
+      opacity: 1;
+      text-shadow: 0 2px 0 #78350f, 0 0 14px rgba(250, 204, 21, 0.9);
+      transform: scale(1.06);
+    }
+    .wb-saloon-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      padding: 18px 8px 16px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(146, 86, 36, 0.22), transparent 70%),
+        linear-gradient(180deg, #4f2c17 0%, #3a1e0e 55%, #271308 100%);
+      border: 3px solid #9c622a;
+      border-radius: 44% 44% 22px 22px / 14% 14% 22px 22px;
+      box-shadow: inset 0 0 36px rgba(0,0,0,0.85), 0 12px 28px rgba(0,0,0,0.65);
+    }
+    .wb-arch-label {
+      position: absolute;
+      top: 10px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #f3c485;
+      text-shadow: 0 2px 4px #000;
+      pointer-events: none;
+    }
+    .wb-arch-label.left { left: 22px; transform: rotate(-16deg); }
+    .wb-arch-label.right { right: 22px; transform: rotate(16deg); }
+    .wb-board {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      align-items: center;
+      width: 100%;
+      padding: 4px 2px;
+    }
+    .wb-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow: hidden;
+      border-radius: 10px;
+      padding: 2px;
+      background: rgba(12, 6, 3, 0.42);
+    }
+    .wb-col.spinning .wb-reel-track {
+      animation: wbReelRoll 0.16s linear infinite;
+      filter: blur(0.8px);
+    }
+    @keyframes wbReelRoll {
+      0% { transform: translateY(-16%); }
+      100% { transform: translateY(16%); }
+    }
+    .wb-reel-track {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: transform 0.24s cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+    .wb-col.landed .wb-reel-track {
+      animation: wbReelLand 0.26s cubic-bezier(0.22, 1.35, 0.45, 1);
+    }
+    @keyframes wbReelLand {
+      0% { transform: translateY(-14px); }
+      65% { transform: translateY(4px); }
+      100% { transform: translateY(0); }
+    }
+    .wb-cell {
+      height: 58px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(64, 36, 19, 0.88), rgba(28, 14, 7, 0.94));
+      border: 1.5px solid rgba(217, 159, 89, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+      overflow: hidden;
+      transition: transform 0.22s, box-shadow 0.22s, opacity 0.22s;
+    }
+    .wb-cell svg {
+      width: 44px;
+      height: 44px;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75));
+    }
+    .wb-cell.gold-frame {
+      border: 2.5px solid #fde047;
+      background: linear-gradient(180deg, #9a6014, #5c3408);
+      box-shadow: inset 0 0 10px rgba(253, 224, 71, 0.65), 0 0 14px rgba(250, 204, 21, 0.65);
+    }
+    .wb-cell.gold-frame::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border: 1.5px dashed rgba(254, 240, 138, 0.85);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .wb-cell.is-wild {
+      background: radial-gradient(circle at 50% 35%, #f59e0b, #78350f 85%);
+      border: 2px solid #fef08a;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.8);
+    }
+    .wb-cell.is-scatter {
+      background: radial-gradient(circle at 50% 40%, #ef4444, #450a0a 88%);
+      border: 2px solid #fde047;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.85);
+    }
+    .wb-cell.win-pop {
+      transform: scale(1.09);
+      box-shadow: 0 0 22px #fde047, inset 0 0 14px #facc15;
+      border-color: #fef08a;
+      z-index: 2;
+      animation: wbWinPulse 0.45s ease-in-out infinite alternate;
+    }
+    .wb-cell.morph-wild {
+      animation: wbMorphWild 0.55s ease-out;
+    }
+    @keyframes wbWinPulse {
+      from { filter: brightness(1); transform: scale(1.05); }
+      to { filter: brightness(1.32); transform: scale(1.11); }
+    }
+    @keyframes wbMorphWild {
+      0% { transform: scale(0.75) rotate(-10deg); filter: brightness(2); }
+      60% { transform: scale(1.18) rotate(4deg); }
+      100% { transform: scale(1) rotate(0); filter: brightness(1); }
+    }
+    .wb-buy-badge {
+      position: absolute;
+      right: 6px;
+      bottom: -8px;
+      z-index: 5;
+      background: linear-gradient(180deg, #6d3b1b 0%, #3d1d0a 100%);
+      border: 2.5px solid #d4943e;
+      border-radius: 12px;
+      padding: 5px 11px;
+      color: #fde047;
+      font-weight: 900;
+      font-size: 11px;
+      line-height: 1.15;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.75);
+      transition: transform 0.12s;
+    }
+    .wb-buy-badge:hover { transform: scale(1.04); filter: brightness(1.12); }
+    .wb-buy-badge:disabled { opacity: 0.45; cursor: not-allowed; }
+    .wb-horseshoe-bar {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      margin-top: 6px;
+      background: linear-gradient(180deg, #633519, #3b1c0b);
+      border: 2px solid #b47b38;
+      border-radius: 14px;
+      padding: 9px 14px 7px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fef3c7;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.55);
+    }
+    .wb-horseshoe-icon {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #fde047, #b45309);
+      color: #2e1505;
+      border: 2px solid #fef9c3;
+      border-radius: 999px;
+      width: 26px;
+      height: 22px;
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 900;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.65);
+    }
+    .wb-pg-pills {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 520px;
+    }
+    .wb-pill {
+      background: rgba(17, 10, 6, 0.78);
+      border: 1.5px solid rgba(217, 159, 89, 0.45);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .wb-pg-shield {
+      background: linear-gradient(180deg, #523018, #281408);
+      border: 2px solid #b47b38;
+      border-radius: 10px 10px 16px 16px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fcd34d;
+      letter-spacing: 0.06em;
+    }
+    .wb-deck {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 520px;
+      padding: 6px 4px 2px;
+    }
+    .wb-round-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #4b2d1c, #1f1008);
+      border: 2px solid #9c6632;
+      color: #fde68a;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+      transition: transform 0.12s, border-color 0.2s;
+    }
+    .wb-round-btn span.sub { font-size: 8.5px; color: #d6b48a; margin-top: 2px; }
+    .wb-round-btn.active {
+      border-color: #facc15;
+      color: #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+    }
+    .wb-round-btn:active { transform: scale(0.92); }
+    .wb-spin-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #fde047, #d97706 58%, #6b2d07 100%);
+      border: 4px solid #fef3c7;
+      color: #fffbeb;
+      font-size: 28px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.55), inset 0 2px 8px rgba(255,255,255,0.45);
+      transition: transform 0.12s;
+    }
+    .wb-spin-btn.auto-mode {
+      background: radial-gradient(circle at 32% 28%, #ef4444, #991b1b 70%, #450a0a 100%);
+      border-color: #fde047;
+      font-size: 20px;
+    }
+    .wb-spin-btn:active { transform: scale(0.93); }
+    .wb-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .wb-modal-backdrop.open { display: flex; }
+    .wb-modal {
+      width: 100%;
+      max-width: 370px;
+      background: linear-gradient(180deg, #3c2010, #1f0f06);
+      border: 2.5px solid #d4943e;
+      border-radius: 18px;
+      padding: 16px;
+      color: #fef3c7;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.85);
+    }
+    .wb-auto-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .wb-auto-opt {
+      padding: 10px 6px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.45);
+      border: 1.5px solid #925c28;
+      color: #fde68a;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .wb-auto-opt.selected {
+      background: linear-gradient(180deg, #d97706, #92400e);
+      border-color: #fde047;
+      color: #fff;
+    }
+
     .btn-purple-pill {
       background: linear-gradient(180deg, #a855f7 0%, #6b21a8 65%, #4c1d95 100%);
       color: #fff;
@@ -1155,125 +1527,1968 @@
       .board, .sub-board, .bac-table { grid-template-columns: 1fr; }
       .bc-grid { grid-template-columns: repeat(2, 1fr); }
     }
+
+    /* =========================================================================
+       FULL-WIDTH HORIZONTAL WIDESCREEN & LUXURY REDESIGN FOR ALL 14 GAMES
+       ========================================================================= */
+    .main-arena {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+    .arena-left { width: 100%; }
+    .arena-chat {
+      position: static;
+      width: 100%;
+      border: 2px solid rgba(212, 148, 62, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+    .arena-chat .chat-inline-list { height: 185px; }
+
+    .poster-carousel {
+      width: 100%;
+      gap: 12px;
+      padding: 12px 6px 16px;
+    }
+    .poster-card {
+      flex: 1 0 132px;
+      max-width: 174px;
+      height: 178px;
+    }
+
+    .stage {
+      width: 100%;
+      padding: 24px 28px;
+      border-radius: 28px;
+      border: 3px solid #b48444;
+      outline: 2px solid rgba(254, 240, 138, 0.25);
+      box-shadow:
+        inset 0 2px 16px rgba(255, 232, 163, 0.2),
+        inset 0 0 60px rgba(0, 0, 0, 0.8),
+        0 18px 44px rgba(0, 0, 0, 0.65);
+    }
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 20px;
+      border: 1px solid rgba(250, 204, 21, 0.14);
+      pointer-events: none;
+    }
+    .controls {
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(48, 22, 18, 0.94), rgba(22, 9, 10, 0.98));
+      border: 1.5px solid rgba(212, 148, 62, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.12), 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    .chip {
+      padding: 9px 15px;
+      background: radial-gradient(circle at 30% 25%, #374151, #111827 78%);
+      border: 2.5px dashed rgba(253, 224, 71, 0.35);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.2);
+    }
+    .chip.selected {
+      background: radial-gradient(circle at 30% 25%, #f59e0b, #92400e 85%);
+      border: 2.5px solid #fef08a;
+      color: #fffbeb;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.55), inset 0 2px 4px rgba(255,255,255,0.4);
+    }
+    .bet-card {
+      padding: 22px 18px;
+      border-radius: 22px;
+      border: 2px solid rgba(245, 185, 66, 0.38);
+    }
+    .sub-card {
+      background: linear-gradient(180deg, rgba(46, 20, 24, 0.92), rgba(20, 8, 10, 0.97));
+      border: 1.5px solid rgba(212, 148, 62, 0.3);
+      border-radius: 14px;
+      padding: 14px 12px;
+      transition: transform 0.14s, border-color 0.16s, box-shadow 0.16s;
+    }
+    .sub-card:hover { transform: translateY(-2px); border-color: #facc15; }
+    .sub-card.active {
+      border-color: #facc15;
+      background: linear-gradient(180deg, rgba(180, 110, 24, 0.35), rgba(65, 32, 8, 0.72));
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.3);
+    }
+
+    /* Playing Cards & Dice Bowls */
+    .playing-card {
+      width: 78px;
+      height: 112px;
+      border-radius: 11px;
+      padding: 6px 8px;
+      border: 1.5px solid #e5e7eb;
+      box-shadow: inset 0 0 0 2px rgba(212, 148, 62, 0.25), 0 10px 22px rgba(0,0,0,0.55);
+      transition: transform 0.18s;
+    }
+    .playing-card:hover { transform: translateY(-4px); }
+    .card-center { font-size: 28px; }
+    .bowl-area {
+      width: 280px;
+      height: 196px;
+      border: 5px solid #b48444;
+      box-shadow: inset 0 14px 32px rgba(0,0,0,0.85), 0 0 28px rgba(180, 132, 68, 0.28);
+    }
+
+    /* 1. Tài Xỉu Wide Imperial Palace */
+    #view-taixiu .stage {
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(168, 36, 24, 0.5) 0%, rgba(44, 14, 10, 0.96) 68%, #140504 100%);
+    }
+    #view-taixiu .sun-tx-grid {
+      grid-template-columns: 1fr 272px 1fr;
+      gap: 22px;
+      max-width: 1180px;
+    }
+    #view-taixiu .sun-wing {
+      min-height: 204px;
+      justify-content: center;
+      border-radius: 26px;
+      padding: 20px 16px;
+    }
+    #view-taixiu .sun-wing-title { font-size: 36px; }
+    #view-taixiu .sun-pit { width: 242px; height: 242px; border-width: 6px; }
+
+    /* 2. Baccarat Royal Sapphire-Emerald Felt */
+    #view-baccarat .stage {
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(16, 110, 82, 0.58) 0%, rgba(6, 52, 40, 0.96) 68%, #031a14 100%);
+      border-color: #cfa050;
+    }
+    #view-baccarat .bac-table { max-width: 1100px; gap: 24px; }
+    #view-baccarat .bac-hand {
+      background: rgba(3, 24, 18, 0.72);
+      border: 2px solid rgba(250, 204, 21, 0.38);
+      min-height: 180px;
+      padding: 18px;
+      border-radius: 18px;
+    }
+
+    /* 3. Rồng Hổ Dual Flame vs Ice Arena */
+    #view-rongho .stage {
+      background:
+        linear-gradient(90deg, rgba(185, 28, 28, 0.34) 0%, rgba(22, 12, 24, 0.94) 50%, rgba(37, 99, 235, 0.34) 100%);
+      border-color: #d97706;
+    }
+    #view-rongho .bac-table { max-width: 1060px; gap: 26px; }
+    #view-rongho .bac-hand:first-child { border: 2px solid rgba(239, 68, 68, 0.55); box-shadow: inset 0 0 28px rgba(239,68,68,0.16); }
+    #view-rongho .bac-hand:last-child { border: 2px solid rgba(59, 130, 246, 0.55); box-shadow: inset 0 0 28px rgba(59,130,246,0.16); }
+
+    /* 4. Blackjack Las Vegas Emerald Baize */
+    #view-blackjack .stage {
+      background:
+        radial-gradient(ellipse at 50% 25%, #0c694b 0%, #053626 65%, #021c14 100%);
+      border-color: #d4a048;
+    }
+    #view-blackjack .bac-table { max-width: 1100px; gap: 24px; }
+    #view-blackjack .bac-hand {
+      background: rgba(2, 24, 17, 0.65);
+      border: 2px dashed rgba(250, 204, 21, 0.38);
+      border-radius: 20px;
+      min-height: 178px;
+    }
+
+    /* 5. Poker High-Limit Royal Cobalt Lounge */
+    #view-poker .stage {
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(37, 99, 235, 0.42) 0%, rgba(15, 23, 62, 0.96) 68%, #070b22 100%);
+      border-color: #60a5fa;
+    }
+    #view-poker .card-row { gap: 18px; padding: 10px 0; }
+    .pk-paytable {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+      gap: 6px;
+      padding: 8px 10px;
+      background: rgba(6, 10, 30, 0.72);
+      border: 1px solid rgba(96, 165, 250, 0.38);
+      border-radius: 12px;
+      font-size: 11.5px;
+      text-align: center;
+      color: #dbeafe;
+    }
+    .pk-paytable span strong { color: #fde047; display: block; }
+
+    /* 6. Bầu Cua Imperial Tet Vermilion-Gold Silk */
+    #view-baucua .stage {
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(217, 119, 6, 0.42) 0%, rgba(92, 24, 11, 0.96) 70%, #240703 100%);
+    }
+    #view-baucua .bc-die { width: 72px; height: 72px; font-size: 38px; border-color: #d4a048; box-shadow: 0 6px 14px rgba(0,0,0,0.5); }
+    #view-baucua .bc-grid { grid-template-columns: repeat(6, 1fr); gap: 12px; width: 100%; }
+
+    /* 7. Xóc Đĩa Jade Silk & Brass Palace */
+    #view-xocdia .stage {
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(16, 125, 85, 0.42) 0%, rgba(12, 42, 31, 0.96) 70%, #051811 100%);
+      border-color: #cfa050;
+    }
+    #view-xocdia .xd-coins { grid-template-columns: repeat(2, 54px); gap: 14px; }
+    #view-xocdia .xd-coin { width: 54px; height: 54px; }
+
+    /* 8. Vòng Quay Neon Roulette Studio */
+    #view-wheel .stage {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(168, 85, 247, 0.36) 0%, rgba(36, 9, 54, 0.96) 68%, #10031a 100%);
+      border-color: #e879f9;
+    }
+    #view-wheel .wh-wrap { width: 256px; height: 256px; }
+    #view-wheel .wh-disc {
+      width: 242px;
+      height: 242px;
+      border: 8px solid #fbbf24;
+      box-shadow: 0 0 36px rgba(232, 121, 249, 0.45), inset 0 0 24px rgba(0,0,0,0.75);
+      position: relative;
+    }
+    #view-wheel .wh-disc::after {
+      content: "";
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #b45309 75%, #451a03);
+      border: 3px solid #fffbeb;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.8);
+    }
+
+    /* 9. Đào Mìn Cyber Vault Obsidian Chamber */
+    #view-mines .stage {
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(14, 165, 233, 0.25) 0%, rgba(9, 24, 38, 0.97) 68%, #030b14 100%);
+      border-color: #38bdf8;
+    }
+    #view-mines .mines-grid {
+      grid-template-columns: repeat(5, 74px);
+      gap: 10px;
+      padding: 16px;
+      background: rgba(3, 12, 22, 0.78);
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      box-shadow: inset 0 0 28px rgba(0,0,0,0.8);
+    }
+    #view-mines .mine-tile { width: 74px; height: 74px; font-size: 28px; border-radius: 13px; }
+
+    /* 10. Aviator & 11. Carrier Full-Width Flight Radar Decks */
+    #view-aviator .stage {
+      background:
+        radial-gradient(ellipse at 55% 35%, rgba(225, 29, 72, 0.38) 0%, rgba(34, 7, 15, 0.97) 68%, #0e0205 100%);
+      border-color: #f43f5e;
+    }
+    #view-carrier .stage {
+      background:
+        radial-gradient(ellipse at 50% 30%, rgba(37, 99, 235, 0.34) 0%, rgba(10, 22, 48, 0.97) 70%, #040b1c 100%);
+      border-color: #60a5fa;
+    }
+    #av-canvas { height: 320px; }
+    #cr-canvas { width: 100%; height: 310px; display: block; }
+
+    /* 12. Quay Hũ Jackpot Vegas Gold Cabinet */
+    #view-slots .stage {
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(245, 158, 11, 0.36) 0%, rgba(56, 24, 6, 0.97) 68%, #170802 100%);
+      border-color: #fbbf24;
+    }
+    #view-slots .slot-machine {
+      gap: 18px;
+      padding: 22px 30px;
+      border-width: 4px;
+      border-radius: 22px;
+      box-shadow: inset 0 14px 32px rgba(0,0,0,0.85), 0 0 38px rgba(245, 185, 66, 0.36);
+    }
+    #view-slots .slot-reel { width: 110px; height: 120px; font-size: 56px; border-radius: 15px; }
+
+    /* 13. Sicbo Tài Phú Macau Dragon Pit */
+    #view-sicbo .stage {
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(185, 28, 28, 0.45) 0%, rgba(45, 10, 12, 0.97) 68%, #160405 100%);
+    }
+    #view-sicbo .sun-pit { width: 236px; height: 236px; }
+
+    /* 14. Quyết Chiến Giành Tiền Thưởng (Full Horizontal Widescreen PG Western Saloon) */
+    #view-bounty .wb-stage {
+      width: 100%;
+      padding: 20px 24px 24px;
+      border-width: 4px;
+      gap: 12px;
+    }
+    #view-bounty .wb-mult-plaque { max-width: 820px; gap: 22px; padding: 8px 34px; }
+    #view-bounty .wb-mult-step { font-size: 16px; }
+    #view-bounty .wb-mult-step.cur { font-size: 34px; padding: 4px 22px; }
+    #view-bounty .wb-saloon-wrap {
+      max-width: 1280px;
+      padding: 26px 22px 24px;
+      border-width: 4px;
+    }
+    #view-bounty .wb-arch-label { font-size: 13px; top: 14px; }
+    #view-bounty .wb-arch-label.left { left: 38px; }
+    #view-bounty .wb-arch-label.right { right: 38px; }
+    #view-bounty .wb-board { max-width: 100%; gap: 10px; }
+    #view-bounty .wb-col { gap: 8px; padding: 4px; border-radius: 13px; }
+    #view-bounty .wb-cell { height: 74px; border-radius: 13px; }
+    #view-bounty .wb-cell svg { width: 56px; height: 56px; }
+    #view-bounty .wb-buy-badge { right: 16px; bottom: -10px; padding: 9px 18px; font-size: 13px; border-radius: 14px; }
+    #view-bounty .wb-horseshoe-bar { max-width: 960px; font-size: 14px; padding: 11px 20px 9px; }
+    #view-bounty .wb-pg-pills { max-width: 960px; gap: 14px; }
+    #view-bounty .wb-pill { font-size: 13.5px; padding: 7px 16px; }
+    #view-bounty .wb-deck { max-width: 960px; gap: 20px; }
+    #view-bounty .wb-round-btn { width: 52px; height: 52px; font-size: 18px; }
+    #view-bounty .wb-spin-btn { width: 88px; height: 88px; font-size: 32px; }
+    #view-bounty #wb-rules-box { max-width: 960px; font-size: 13px; }
+
+    @media (max-width: 920px) {
+      #view-baucua .bc-grid { grid-template-columns: repeat(3, 1fr); }
+      #view-taixiu .sun-tx-grid { grid-template-columns: 1fr; }
+      #view-bounty .wb-cell { height: 58px; }
+      #view-bounty .wb-cell svg { width: 42px; height: 42px; }
+      #view-bounty .wb-saloon-wrap { padding: 18px 8px 18px; }
+    }
+    @media (max-width: 680px) {
+      body { padding: 8px 8px 86px; }
+      .stage { padding: 16px 10px; border-radius: 20px; }
+      #view-baucua .bc-grid { grid-template-columns: repeat(2, 1fr); }
+      #view-mines .mines-grid { grid-template-columns: repeat(5, 52px); gap: 6px; padding: 10px; }
+      #view-mines .mine-tile { width: 52px; height: 52px; font-size: 20px; }
+      #view-slots .slot-reel { width: 74px; height: 86px; font-size: 40px; }
+      #av-canvas, #cr-canvas { height: 240px; }
+    }
+
+    /* =========================================================================
+       3D PHOTOREALISTIC CASINO DEPTH, LIGHTING & REALISM UPGRADE (ALL 14 GAMES)
+       ========================================================================= */
+    body {
+      background:
+        linear-gradient(180deg, rgba(14, 4, 6, 0.72) 0%, rgba(8, 2, 4, 0.86) 60%, rgba(4, 1, 2, 0.96) 100%),
+        url('/static/img/casino-vip-bg.jpg') center top / cover fixed no-repeat;
+    }
+    .stage {
+      border-bottom: 8px solid #593514;
+      box-shadow:
+        inset 0 2px 24px rgba(255, 232, 163, 0.25),
+        inset 0 -18px 40px rgba(0, 0, 0, 0.85),
+        0 24px 50px rgba(0, 0, 0, 0.8);
+    }
+    #view-taixiu .stage,
+    #view-sicbo .stage,
+    #view-baccarat .stage,
+    #view-rongho .stage,
+    #view-blackjack .stage,
+    #view-slots .stage {
+      background-blend-mode: overlay, normal;
+    }
+    #view-taixiu .stage {
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(168, 36, 24, 0.62) 0%, rgba(44, 14, 10, 0.92) 70%, rgba(18, 4, 4, 0.98) 100%),
+        url('/static/img/casino-vip-bg.jpg') center / cover no-repeat;
+    }
+    #view-baccarat .stage {
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(16, 110, 82, 0.68) 0%, rgba(6, 52, 40, 0.92) 70%, rgba(3, 24, 18, 0.98) 100%),
+        url('/static/img/casino-vip-bg.jpg') center / cover no-repeat;
+    }
+    #view-aviator .av-canvas-wrap {
+      background:
+        linear-gradient(180deg, rgba(20, 4, 8, 0.22), rgba(15, 3, 5, 0.35)),
+        url('/static/img/aviator-bg.jpg') center center / cover no-repeat;
+      border: 3px solid #d4943e;
+      box-shadow: inset 0 0 44px rgba(0, 0, 0, 0.65), 0 16px 36px rgba(0, 0, 0, 0.75);
+    }
+    #view-carrier .av-canvas-wrap {
+      background:
+        linear-gradient(180deg, rgba(8, 16, 36, 0.22), rgba(5, 12, 28, 0.28)),
+        url('/static/img/carrier-bg.jpg') center center / cover no-repeat;
+      border: 3px solid #60a5fa;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 16px 36px rgba(0, 0, 0, 0.75);
+    }
+    #view-bounty .wb-stage {
+      background:
+        linear-gradient(180deg, rgba(24, 11, 5, 0.42) 0%, rgba(38, 18, 8, 0.72) 55%, rgba(18, 7, 3, 0.94) 100%),
+        url('/static/img/bounty-bg.jpg') center center / cover no-repeat;
+      border-bottom: 9px solid #572e0f;
+      box-shadow: inset 0 0 56px rgba(0, 0, 0, 0.78), 0 26px 56px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 3D Foil Poster Carousel */
+    .poster-card {
+      transform-style: preserve-3d;
+      border-bottom: 5px solid rgba(92, 52, 16, 0.9);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.72), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+    }
+    .poster-art {
+      font-size: 50px;
+      transition: transform 0.24s cubic-bezier(0.22, 1.3, 0.36, 1);
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.82));
+    }
+    .poster-card:hover .poster-art { transform: translateY(-4px) scale(1.12) rotate(-4deg); }
+    .poster-card.active {
+      border-bottom-color: #d97706;
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.78), 0 12px 26px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(255, 248, 220, 0.28);
+    }
+
+    /* Tactile 3D Chips & 3D Pressed Bet Pads */
+    .chip {
+      position: relative;
+      box-shadow: 0 5px 0 #070a12, 0 8px 16px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.25);
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.15s;
+    }
+    .chip:active { transform: translateY(3px); box-shadow: 0 2px 0 #070a12, 0 4px 8px rgba(0, 0, 0, 0.55); }
+    .chip.selected {
+      box-shadow: 0 5px 0 #5c2d06, 0 0 24px rgba(250, 204, 21, 0.65), inset 0 2px 5px rgba(255, 255, 255, 0.5);
+    }
+    .sun-wing, .bet-card {
+      transform: perspective(760px) rotateX(6deg);
+      box-shadow: 0 10px 0 #1f0a05, 0 20px 34px rgba(0, 0, 0, 0.75), inset 0 2px 4px rgba(255, 243, 204, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .sun-wing:hover, .bet-card:hover {
+      transform: perspective(760px) rotateX(4deg) translateY(-3px);
+    }
+    .sun-wing:active, .bet-card:active {
+      transform: perspective(760px) rotateX(2deg) translateY(5px);
+      box-shadow: 0 4px 0 #1f0a05, 0 10px 18px rgba(0, 0, 0, 0.65);
+    }
+    .sub-card {
+      box-shadow: 0 6px 0 #160708, 0 10px 18px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 236, 179, 0.2);
+    }
+    .sub-card:active { transform: translateY(3px); box-shadow: 0 2px 0 #160708; }
+
+    /* Real 3D Playing Cards with Deal Flip & Stacked Thickness */
+    @keyframes cardFlipIn {
+      0% { transform: perspective(600px) rotateY(-88deg) scale(0.88); opacity: 0.2; }
+      65% { transform: perspective(600px) rotateY(10deg) scale(1.03); opacity: 1; }
+      100% { transform: perspective(600px) rotateY(0deg) scale(1); opacity: 1; }
+    }
+    .playing-card {
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 62%, #d1d5db 100%);
+      box-shadow:
+        2px 3px 0 #9ca3af,
+        4px 6px 0 #4b5563,
+        0 14px 26px rgba(0, 0, 0, 0.68),
+        inset 0 0 0 2px rgba(212, 148, 62, 0.28);
+      animation: cardFlipIn 0.42s cubic-bezier(0.22, 1.2, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .playing-card:hover {
+      transform: perspective(500px) rotateY(-8deg) rotateX(7deg) translateY(-6px);
+      box-shadow:
+        3px 5px 0 #9ca3af,
+        6px 9px 0 #4b5563,
+        0 20px 34px rgba(0, 0, 0, 0.78);
+    }
+
+    /* 3D Curved Porcelain Bowls, Cubes & Ceramic Coins */
+    .sun-pit, .bowl-area {
+      transform: perspective(680px) rotateX(10deg);
+      box-shadow:
+        0 12px 0 #3f220a,
+        inset 0 18px 36px rgba(0, 0, 0, 0.92),
+        0 22px 36px rgba(0, 0, 0, 0.78);
+    }
+    .bowl-lid {
+      background:
+        radial-gradient(circle at 38% 30%, #fef08a 0%, #d4af37 32%, #7c5812 72%, #362204 100%);
+      box-shadow:
+        inset 0 8px 18px rgba(255, 255, 255, 0.38),
+        inset 0 -14px 24px rgba(0, 0, 0, 0.65),
+        0 10px 22px rgba(0, 0, 0, 0.8);
+      border: 4px solid #fde68a;
+    }
+    .bc-die {
+      background: linear-gradient(145deg, #fef3c7, #d6b889 65%, #9c7442 100%);
+      border: 2px solid #fde68a;
+      border-bottom: 6px solid #6b461e;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5), 0 8px 16px rgba(0, 0, 0, 0.6);
+    }
+    .xd-coin {
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.6), inset 0 4px 8px rgba(255, 255, 255, 0.45), inset 0 -4px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 3D Isometric Roulette Bowl */
+    #view-wheel .wh-wrap {
+      transform: perspective(700px) rotateX(26deg);
+      filter: drop-shadow(0 22px 24px rgba(0, 0, 0, 0.85));
+    }
+    #view-wheel .wh-disc {
+      box-shadow:
+        0 12px 0 #78350f,
+        0 0 40px rgba(232, 121, 249, 0.55),
+        inset 0 0 28px rgba(0, 0, 0, 0.85);
+    }
+    #view-wheel .wh-disc::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, transparent 45%, rgba(0, 0, 0, 0.28) 100%);
+      pointer-events: none;
+    }
+
+    /* 3D Curved Slot Reels & Cyber Vault Mines */
+    #view-slots .slot-machine {
+      border-bottom: 10px solid #78350f;
+      box-shadow:
+        inset 0 18px 34px rgba(0, 0, 0, 0.9),
+        0 0 44px rgba(245, 185, 66, 0.42),
+        0 20px 36px rgba(0, 0, 0, 0.8);
+    }
+    #view-slots .slot-reel {
+      position: relative;
+      background: linear-gradient(180deg, #64748b 0%, #f8fafc 24%, #ffffff 50%, #e2e8f0 78%, #475569 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.5), inset 0 -10px 18px rgba(0, 0, 0, 0.45), 0 6px 14px rgba(0, 0, 0, 0.65);
+    }
+    #view-mines .mines-grid {
+      transform: perspective(820px) rotateX(8deg);
+      border-bottom: 8px solid #0e3a52;
+      box-shadow: inset 0 0 34px rgba(0, 0, 0, 0.85), 0 22px 38px rgba(0, 0, 0, 0.8);
+    }
+    #view-mines .mine-tile {
+      border-bottom: 6px solid #091322;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.16), 0 6px 12px rgba(0, 0, 0, 0.6);
+    }
+    #view-mines .mine-tile:active { transform: translateY(3px); border-bottom-width: 2px; }
+
+    /* 3D Depth inside Wild Bounty Showdown Saloon */
+    #view-bounty .wb-saloon-wrap {
+      transform: perspective(1200px) rotateX(3deg);
+      border-bottom: 10px solid #4a230b;
+      box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.88), 0 26px 52px rgba(0, 0, 0, 0.88);
+    }
+    #view-bounty .wb-cell {
+      background: linear-gradient(180deg, rgba(84, 48, 24, 0.92) 0%, rgba(44, 22, 10, 0.96) 55%, rgba(22, 10, 4, 0.98) 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 232, 179, 0.18),
+        inset 0 -6px 10px rgba(0, 0, 0, 0.65),
+        0 4px 10px rgba(0, 0, 0, 0.6);
+    }
+    #view-bounty .wb-spin-btn {
+      box-shadow:
+        0 8px 0 #451a03,
+        0 0 28px rgba(245, 158, 11, 0.65),
+        inset 0 3px 10px rgba(255, 255, 255, 0.55);
+    }
+    #view-bounty .wb-spin-btn:active {
+      transform: translateY(4px) scale(0.95);
+      box-shadow: 0 3px 0 #451a03, 0 0 18px rgba(245, 158, 11, 0.5);
+    }
+
+    /* =========================================================================
+       EXACT SCULPTED BRONZE-GOLD SUN-STYLE LOBBY HEADER, TALL 3D CARDS & DOCK
+       ========================================================================= */
+    body { padding-top: 0; }
+    .sun-top-shell {
+      width: calc(100% + 36px);
+      margin: 0 -18px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 20;
+    }
+    .sun-top-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+      gap: 14px;
+      padding: 0 12px;
+      background: linear-gradient(180deg, rgba(16, 6, 4, 0.92), rgba(16, 6, 4, 0.25));
+    }
+    .sun-top-wing {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px 10px;
+      background: linear-gradient(180deg, #b88c5a 0%, #6b4623 48%, #3c220f 92%, #241308 100%);
+      border: 2px solid #f0cf91;
+      border-top: none;
+      box-shadow: inset 0 2px 6px rgba(255, 245, 214, 0.45), 0 8px 20px rgba(0, 0, 0, 0.72);
+    }
+    .sun-top-wing.left {
+      border-radius: 0 0 34px 24px;
+      justify-content: flex-start;
+    }
+    .sun-top-wing.right {
+      border-radius: 0 0 24px 34px;
+      justify-content: space-evenly;
+      padding: 6px 14px;
+    }
+    .sun-mini-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 58%, #991b1b 100%);
+      border: 2px solid #fffbeb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 3px #450a0a;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.65);
+      flex-shrink: 0;
+    }
+    .sun-avatar-ring {
+      width: 54px;
+      height: 54px;
+      margin-bottom: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde68a, #92400e 70%, #291204);
+      border: 3px solid #f6dca3;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.55), 0 6px 14px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fffbeb;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sun-name-pill {
+      background: linear-gradient(180deg, #1b100c, #0c0605);
+      border: 1.5px solid #c99b5e;
+      border-radius: 999px;
+      padding: 7px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fef3c7;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85);
+      cursor: pointer;
+      min-width: 115px;
+      text-align: center;
+    }
+    .sun-bal-capsule {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      background: linear-gradient(180deg, #b88c5a 0%, #5e3b1b 46%, #2c180a 100%);
+      border: 2px solid #f2d297;
+      border-top: none;
+      border-radius: 0 0 32px 32px;
+      box-shadow: inset 0 2px 5px rgba(255, 244, 204, 0.4), 0 10px 24px rgba(0, 0, 0, 0.78);
+    }
+    .sun-dollar-ico {
+      font-size: 28px;
+      font-weight: 900;
+      color: #fef08a;
+      text-shadow: 0 2px 0 #78350f, 0 0 12px rgba(250, 204, 21, 0.65);
+      line-height: 1;
+    }
+    .sun-bal-screen {
+      min-width: 195px;
+      background: linear-gradient(180deg, #140b09, #090505);
+      border: 1.5px solid #b58447;
+      border-radius: 14px;
+      padding: 6px 18px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fde68a;
+      letter-spacing: 0.03em;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.9);
+    }
+    .sun-plus-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #d97706 65%, #78350f);
+      border: 2px solid #fffbeb;
+      color: #3b1704;
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.65);
+    }
+    .sun-plus-btn:hover { transform: scale(1.08); }
+    .sun-wing-btn {
+      background: transparent;
+      border: none;
+      color: #fef3c7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 3px 12px;
+      text-decoration: none;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+      transition: transform 0.14s, color 0.14s;
+    }
+    .sun-wing-btn span.ico {
+      font-size: 22px;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.8));
+    }
+    .sun-wing-btn:hover { color: #fde047; transform: translateY(-1px); }
+    .sun-wing-sep { width: 1.5px; height: 34px; background: linear-gradient(180deg, transparent, rgba(254, 240, 138, 0.5), transparent); }
+    .sun-sub-banner {
+      margin-top: -2px;
+      max-width: 720px;
+      width: 92%;
+      background: linear-gradient(180deg, rgba(46, 24, 15, 0.92), rgba(20, 9, 6, 0.88));
+      border: 1.5px solid rgba(212, 148, 62, 0.55);
+      border-top: none;
+      border-radius: 0 0 20px 20px;
+      padding: 5px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #fde68a;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Category Filter Pill Bar (< ALL | MINIGAMES | SLOTS | GAME BÀI | LIVESTREAM >) */
+    .sun-cat-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 4px auto 0;
+      padding: 4px 8px;
+      background: linear-gradient(180deg, rgba(32, 15, 10, 0.92), rgba(14, 6, 4, 0.95));
+      border: 1.5px solid #c59557;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), inset 0 2px 6px rgba(0, 0, 0, 0.75);
+      max-width: 760px;
+      width: fit-content;
+      flex-wrap: wrap;
+    }
+    .sun-cat-arrow {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #6b4623, #241308);
+      border: 1.5px solid #e7c285;
+      color: #fef3c7;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sun-cat-btn {
+      background: transparent;
+      border: 1.5px solid transparent;
+      color: #f3e8d2;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      padding: 5px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .sun-cat-btn:hover { color: #fde047; }
+    .sun-cat-btn.active {
+      background: linear-gradient(180deg, #b88c5a, #5c3818 65%, #3b200c);
+      border-color: #f6dca3;
+      color: #fffbeb;
+      box-shadow: inset 0 1px 4px rgba(255, 250, 225, 0.45), 0 2px 10px rgba(245, 158, 11, 0.45);
+    }
+
+    /* Tall Full-Bleed 3D Illustrated Portrait Poster Carousel */
+    .poster-carousel {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 10px 6px 14px;
+      scroll-behavior: smooth;
+    }
+    .poster-card {
+      flex: 0 0 214px;
+      max-width: 214px;
+      height: 342px;
+      border-radius: 16px;
+      border: 2.5px solid #e7c285;
+      background-size: cover;
+      background-position: center top;
+      padding: 10px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 7px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 248, 220, 0.3);
+    }
+    .poster-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 36%, rgba(16, 6, 4, 0.78) 72%, rgba(10, 3, 2, 0.96) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .poster-card > * { position: relative; z-index: 2; }
+    .poster-card.is-hidden { display: none !important; }
+    .poster-card .poster-art {
+      margin-top: 0;
+      margin-bottom: auto;
+      padding-top: 52px;
+      font-size: 74px;
+    }
+    .poster-card.has-art .poster-art { display: none; }
+    .poster-card .poster-badge {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      z-index: 3;
+      background: linear-gradient(180deg, #fde047, #d97706);
+      color: #2b0f03;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border: 1.5px solid #fffbeb;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+    }
+    .poster-card .poster-badge.live {
+      background: linear-gradient(180deg, #ef4444, #991b1b);
+      color: #fff;
+      border-color: #fecaca;
+    }
+    .poster-card .poster-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 23px;
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #fde68a 45%, #f59e0b 85%, #b45309 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.95));
+    }
+    .poster-card .poster-sub {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #fef08a;
+      text-shadow: 0 2px 4px #000;
+      margin-top: -4px;
+    }
+    .poster-card .poster-pot {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(16, 8, 6, 0.92), rgba(6, 2, 2, 0.96));
+      border: 1.5px solid #d4a056;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #fef3c7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+    .poster-card .poster-pot b { color: #fde047; font-size: 15px; }
+
+    /* Exact Sculpted Bronze-Gold Bottom Navigation Dock */
+    .sun-bottom-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 55;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+    .sun-bottom-wrap > * { pointer-events: auto; }
+    .sun-float-orb {
+      width: 72px;
+      height: 72px;
+      margin-bottom: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, #6d28d9, #2e1065 65%, #110524);
+      border: 2.5px solid #f6dca3;
+      color: #fef08a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.45), 0 8px 20px rgba(0, 0, 0, 0.85);
+      transition: transform 0.15s;
+    }
+    .sun-float-orb:hover { transform: scale(1.07); }
+    .sun-float-orb span.big { font-size: 24px; line-height: 1; }
+    .sun-float-orb .orb-cnt {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      background: #9333ea;
+      border: 1.5px solid #fef08a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bottom-dock {
+      position: static;
+      transform: none;
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #9a6e41 0%, #4d2e15 44%, #261409 100%);
+      border: 2.5px solid #f2d297;
+      border-bottom: none;
+      border-radius: 34px 34px 0 0;
+      padding: 6px 22px 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.45fr 1fr 1fr;
+      align-items: center;
+      gap: 6px;
+      box-shadow: inset 0 2px 6px rgba(255, 245, 214, 0.4), 0 -10px 30px rgba(0, 0, 0, 0.8);
+    }
+    .dock-item {
+      position: relative;
+      color: #fef3c7;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+    }
+    .dock-item span:first-child { font-size: 20px; }
+    .dock-live-tag {
+      position: absolute;
+      top: 0;
+      right: 12px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #fecaca;
+    }
+    .dock-center {
+      margin-top: -18px;
+      padding: 12px 24px;
+      border-radius: 16px 16px 26px 26px;
+      background: linear-gradient(180deg, #fffbeb 0%, #f6d38b 25%, #c58d42 75%, #8a561e 100%);
+      border: 2.5px solid #fffbeb;
+      color: #3b1704;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+      box-shadow: 0 6px 0 #4a2308, 0 0 26px rgba(250, 204, 21, 0.65);
+      cursor: pointer;
+    }
+    .dock-center:active { transform: translateY(3px); box-shadow: 0 2px 0 #4a2308; }
+
+    @media (max-width: 960px) {
+      .sun-top-bar { grid-template-columns: 1fr; gap: 6px; padding: 0 6px; }
+      .sun-top-wing.left, .sun-top-wing.right, .sun-bal-capsule { border-radius: 16px; justify-content: center; }
+      .sun-avatar-ring { margin-bottom: 0; width: 42px; height: 42px; font-size: 16px; }
+      .sun-float-orb { display: none; }
+      .poster-card { flex: 0 0 172px; max-width: 172px; height: 274px; }
+      .poster-card .poster-title { font-size: 18px; }
+      .dock-center { font-size: 14px; padding: 9px 10px; margin-top: -10px; }
+    }
+
+    /* =========================================================================
+       IN-GAME 3D REALISM: DEALER CAMS, SCULPTED CRESTS, FACE CARDS & LED MARQUEE
+       ========================================================================= */
+    .vip-table-crest {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 6px 22px;
+      background: linear-gradient(180deg, #8b5a2b 0%, #4d2c12 52%, #291508 100%);
+      border: 2px solid #f0cf91;
+      border-radius: 999px;
+      box-shadow: inset 0 2px 5px rgba(255, 245, 214, 0.35), 0 8px 20px rgba(0, 0, 0, 0.72);
+    }
+    .dealer-cam-pill {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background-size: cover;
+      background-position: center top;
+      border: 3px solid #f6dca3;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.55), 0 6px 14px rgba(0, 0, 0, 0.85);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .dealer-cam-pill::after {
+      content: "LIVE";
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #dc2626;
+      color: #fff;
+      font-size: 8px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid #fecaca;
+      letter-spacing: 0.05em;
+    }
+    .vip-crest-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.2;
+    }
+    .vip-crest-text strong {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      letter-spacing: 0.05em;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 55%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.9));
+    }
+    .vip-crest-text span {
+      font-size: 11px;
+      color: #f3d5a5;
+      font-weight: 700;
+    }
+
+    /* Realistic Face Cards & Glossy 3D Dice / Coins */
+    .playing-card.face-card {
+      background: linear-gradient(145deg, #fffdf5 0%, #fef3c7 55%, #e5d5b5 100%);
+      border-color: #d4a056;
+    }
+    .card-royal-badge {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #b45309;
+      opacity: 0.85;
+      text-align: center;
+      margin-top: -4px;
+    }
+    .cube-face {
+      background:
+        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.42), transparent 46%),
+        linear-gradient(145deg, #ef4444 0%, #b91c1c 55%, #650b0b 100%);
+      border: 1.5px solid #fecaca;
+    }
+    .xd-coin {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .xd-coin::after {
+      content: "✦";
+      font-size: 18px;
+      color: rgba(255, 255, 255, 0.35);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+    .xd-coin.white::after { color: rgba(180, 130, 60, 0.38); }
+
+    /* Illuminated Vegas Slot Marquee & 3D Roulette Canvas Bowl */
+    @keyframes slotLedPulse {
+      0%, 100% { box-shadow: inset 0 18px 34px rgba(0,0,0,0.9), 0 0 28px rgba(250,204,21,0.45), 0 0 0 3px rgba(253,224,71,0.35); }
+      50% { box-shadow: inset 0 18px 34px rgba(0,0,0,0.9), 0 0 54px rgba(249,115,22,0.75), 0 0 0 5px rgba(254,240,138,0.65); }
+    }
+    #view-slots .slot-machine {
+      animation: slotLedPulse 2.2s ease-in-out infinite;
+    }
+    #wh-canvas {
+      width: 268px;
+      height: 268px;
+      border-radius: 50%;
+      box-shadow: 0 14px 0 #572b0c, 0 0 42px rgba(232, 121, 249, 0.45), 0 24px 40px rgba(0, 0, 0, 0.85);
+      display: block;
+    }
+    .mine-tile svg {
+      width: 40px;
+      height: 40px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7));
+    }
+
+    /* Popup Game Screen Overlay (chỉ nổi lên khi bấm chọn game) */
+    @keyframes gameBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes gamePopIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .game-overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 58;
+      background: rgba(6, 2, 2, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .game-overlay-backdrop.open {
+      display: flex;
+      animation: gameBackdropIn 0.2s ease;
+    }
+    .game-overlay-shell {
+      width: 100%;
+      max-width: 1560px;
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #2b130a 0%, #120604 100%);
+      border: 2.5px solid #e7c285;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92), 0 0 36px rgba(245, 185, 66, 0.26);
+      animation: gamePopIn 0.26s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    .game-overlay-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: linear-gradient(180deg, #8b5a2b 0%, #4d2c12 52%, #291508 100%);
+      border-bottom: 2px solid #e7c285;
+      flex-shrink: 0;
+    }
+    .game-overlay-body {
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* =========================================================================
+       OFFICIAL SUNWIN-STYLE 3D IN-GAME CABINET, CIRCULAR CHIPS & SIDE-BY-SIDE CHAT
+       ========================================================================= */
+    .game-overlay-shell {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(217, 159, 89, 0.22), transparent 55%),
+        linear-gradient(180deg, #3a1d0f 0%, #1b0c06 55%, #0e0503 100%);
+      border: 4px solid #e7c285;
+      border-radius: 30px;
+      box-shadow:
+        inset 0 2px 12px rgba(255, 245, 214, 0.35),
+        0 0 0 2px #5c3312,
+        0 32px 80px rgba(0, 0, 0, 0.95),
+        0 0 46px rgba(245, 185, 66, 0.28);
+    }
+    .game-overlay-topbar {
+      background: linear-gradient(180deg, #b88c5a 0%, #633d1b 48%, #321b0b 100%);
+      border-bottom: 2.5px solid #f2d297;
+      padding: 10px 20px;
+      box-shadow: inset 0 2px 5px rgba(255, 248, 220, 0.45), 0 6px 16px rgba(0, 0, 0, 0.65);
+    }
+    .sun-icon-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #9c6b3a, #3b1f0b 75%, #1c0c04);
+      border: 2px solid #f2d297;
+      color: #fef3c7;
+      font-size: 15px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7), inset 0 1px 3px rgba(255, 245, 214, 0.4);
+      transition: transform 0.12s;
+    }
+    .sun-icon-circle:hover { transform: scale(1.08); border-color: #fde047; }
+
+    /* Side-by-Side SunWin Table + Floating Chat Window on Desktop */
+    @media (min-width: 1080px) {
+      .game-overlay-body .main-arena {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 295px;
+        gap: 16px;
+        align-items: start;
+      }
+      .game-overlay-body .arena-chat {
+        position: sticky;
+        top: 0;
+        border: 2.5px solid #d4a056;
+        border-radius: 20px;
+        background: linear-gradient(180deg, rgba(46, 26, 22, 0.96), rgba(20, 10, 9, 0.99));
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.78), inset 0 1px 4px rgba(255, 240, 200, 0.2);
+      }
+      .game-overlay-body .arena-chat .chat-inline-list {
+        height: 410px;
+      }
+    }
+
+    /* Sculpted SunWin Metallic Stage Bezel for ALL 14 Games */
+    .stage {
+      border: 4px solid #d4a056;
+      border-bottom: 10px solid #593212;
+      border-radius: 36px;
+      outline: 2px solid rgba(255, 244, 204, 0.32);
+      box-shadow:
+        inset 0 3px 18px rgba(255, 242, 198, 0.28),
+        inset 0 -22px 46px rgba(0, 0, 0, 0.88),
+        0 24px 54px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Exact SunWin Tài Xỉu Sculpted Gold-Bronze Wings & Oversized 3D Ruby Dice */
+    #view-taixiu .stage {
+      border-radius: 44px;
+      padding: 22px 24px 20px;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(196, 134, 72, 0.28) 0%, rgba(62, 32, 16, 0.94) 58%, rgba(24, 10, 6, 0.98) 100%),
+        url('/static/img/casino-vip-bg.jpg') center / cover no-repeat;
+    }
+    #view-taixiu .sun-wing.tai {
+      background: linear-gradient(180deg, #f3d5a5 0%, #c68e4d 45%, #7c4b1e 85%, #4a290c 100%);
+      border: 3px solid #fff3c4;
+      border-radius: 30px;
+      box-shadow: 0 10px 0 #3a1e08, 0 22px 34px rgba(0, 0, 0, 0.78), inset 0 3px 8px rgba(255, 255, 255, 0.55);
+    }
+    #view-taixiu .sun-wing.xiu {
+      background: linear-gradient(180deg, #745542 0%, #3d2419 52%, #1d0e09 100%);
+      border: 3px solid #d4a056;
+      border-radius: 30px;
+      box-shadow: 0 10px 0 #160905, 0 22px 34px rgba(0, 0, 0, 0.82), inset 0 3px 6px rgba(255, 232, 185, 0.25);
+    }
+    #view-taixiu .sun-wing.tai .sun-wing-title {
+      font-size: 46px;
+      color: #1c0e06;
+      text-shadow: 0 2px 0 rgba(255, 248, 220, 0.65);
+    }
+    #view-taixiu .sun-wing.xiu .sun-wing-title {
+      font-size: 46px;
+      color: #ffffff;
+      text-shadow: 0 0 18px #ef4444, 0 0 32px rgba(239, 68, 68, 0.8), 0 3px 5px #000;
+    }
+    #view-taixiu .sun-pool-bar {
+      background: linear-gradient(180deg, #991b1b 0%, #450a0a 100%);
+      border: 2px solid #e7c285;
+      font-size: 15px;
+      padding: 6px 12px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.75);
+    }
+    #view-taixiu .sun-bet-btn {
+      background: linear-gradient(180deg, #7c5230 0%, #3a2110 100%);
+      border: 1.5px solid #f2d297;
+      padding: 6px 22px;
+      font-size: 13px;
+      box-shadow: 0 4px 0 #1c0c04, inset 0 1px 3px rgba(255, 245, 214, 0.35);
+    }
+    #view-taixiu .sun-pit {
+      width: 248px;
+      height: 248px;
+      border: 8px solid #d4a056;
+      background: radial-gradient(circle at 50% 38%, #341812 0%, #140705 70%, #050202 100%);
+      box-shadow:
+        0 12px 0 #4a260c,
+        inset 0 16px 36px rgba(0, 0, 0, 0.95),
+        0 0 34px rgba(212, 160, 86, 0.45);
+    }
+    #view-taixiu .dice { width: 60px; height: 60px; }
+    #view-taixiu .sun-pit .dice:first-child .cube-3d { width: 58px; height: 58px; }
+    #view-taixiu .cube-face.f1 { transform: rotateY(0deg) translateZ(30px); }
+    #view-taixiu .cube-face.f6 { transform: rotateY(180deg) translateZ(30px); }
+    #view-taixiu .cube-face.f3 { transform: rotateY(90deg) translateZ(30px); }
+    #view-taixiu .cube-face.f4 { transform: rotateY(-90deg) translateZ(30px); }
+    #view-taixiu .cube-face.f5 { transform: rotateX(90deg) translateZ(30px); }
+    #view-taixiu .cube-face.f2 { transform: rotateX(-90deg) translateZ(30px); }
+
+    /* Authentic 3D Circular Striped Color-Coded Casino Poker Chips (ALL 14 GAMES) */
+    .controls {
+      background: linear-gradient(180deg, #4b2a16 0%, #241108 55%, #120703 100%);
+      border: 2px solid #c59557;
+      border-bottom: 6px solid #3a1d0b;
+      border-radius: 22px;
+      padding: 12px 18px;
+      box-shadow: inset 0 2px 6px rgba(255, 242, 198, 0.22), 0 12px 26px rgba(0, 0, 0, 0.65);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .chip {
+      width: 52px;
+      height: 52px;
+      padding: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      border: 4px dashed rgba(255, 255, 255, 0.72);
+      background: radial-gradient(circle at 32% 28%, #64748b, #1e293b 72%, #0f172a);
+      box-shadow:
+        0 6px 0 #090d16,
+        0 10px 18px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 3px rgba(15, 23, 42, 0.55),
+        inset 0 3px 5px rgba(255, 255, 255, 0.35);
+    }
+    .chip[data-val="5000"], .chip[data-bval="5000"], .chip[data-aval="5000"], .chip[data-pval="5000"], .chip[data-bcval="5000"], .chip[data-wval="5000"], .chip[data-xval="5000"], .chip[data-rhv="5000"], .chip[data-bjv="5000"], .chip[data-mnv="5000"], .chip[data-crv="5000"], .chip[data-slv="5000"], .chip[data-sbv="5000"], .chip[data-wbv="5000"] {
+      background: radial-gradient(circle at 32% 28%, #60a5fa, #1d4ed8 72%, #1e3a8a);
+    }
+    .chip[data-val="10000"], .chip[data-bval="10000"], .chip[data-aval="10000"], .chip[data-pval="10000"], .chip[data-bcval="10000"], .chip[data-wval="10000"], .chip[data-xval="10000"], .chip[data-rhv="10000"], .chip[data-bjv="10000"], .chip[data-mnv="10000"], .chip[data-crv="10000"], .chip[data-slv="10000"], .chip[data-sbv="10000"], .chip[data-wbv="10000"] {
+      background: radial-gradient(circle at 32% 28%, #34d399, #047857 72%, #064e3b);
+    }
+    .chip[data-val="50000"], .chip[data-bval="50000"], .chip[data-aval="50000"], .chip[data-pval="50000"], .chip[data-bcval="50000"], .chip[data-wval="50000"], .chip[data-xval="50000"], .chip[data-rhv="50000"], .chip[data-bjv="50000"], .chip[data-mnv="50000"], .chip[data-crv="50000"], .chip[data-slv="50000"], .chip[data-sbv="50000"], .chip[data-wbv="50000"] {
+      background: radial-gradient(circle at 32% 28%, #f87171, #b91c1c 72%, #7f1d1d);
+    }
+    .chip[data-val="100000"], .chip[data-bval="100000"], .chip[data-aval="100000"], .chip[data-pval="100000"], .chip[data-bcval="100000"], .chip[data-wval="100000"], .chip[data-xval="100000"], .chip[data-rhv="100000"], .chip[data-bjv="100000"], .chip[data-mnv="100000"], .chip[data-crv="100000"], .chip[data-slv="100000"], .chip[data-sbv="100000"], .chip[data-wbv="100000"] {
+      background: radial-gradient(circle at 32% 28%, #c084fc, #7e22ce 72%, #4c1d95);
+    }
+    .chip[data-val="500000"], .chip[data-bval="500000"], .chip[data-aval="500000"], .chip[data-pval="500000"], .chip[data-bcval="500000"], .chip[data-wval="500000"], .chip[data-xval="500000"], .chip[data-rhv="500000"], .chip[data-bjv="500000"], .chip[data-mnv="500000"], .chip[data-crv="500000"], .chip[data-slv="500000"], .chip[data-sbv="500000"], .chip[data-wbv="500000"] {
+      background: radial-gradient(circle at 32% 28%, #fde047, #d97706 72%, #78350f);
+      color: #291204;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .chip[data-val="1000000"], .chip[data-bval="1000000"], .chip[data-aval="1000000"], .chip[data-pval="1000000"], .chip[data-bcval="1000000"], .chip[data-wval="1000000"], .chip[data-xval="1000000"], .chip[data-rhv="1000000"], .chip[data-bjv="1000000"], .chip[data-mnv="1000000"], .chip[data-crv="1000000"], .chip[data-slv="1000000"], .chip[data-sbv="1000000"], .chip[data-wbv="1000000"] {
+      background: radial-gradient(circle at 32% 28%, #fb923c, #c2410c 72%, #431407);
+    }
+    .chip[data-val="5000000"], .chip[data-bval="5000000"], .chip[data-aval="5000000"], .chip[data-pval="5000000"], .chip[data-bcval="5000000"], .chip[data-wval="5000000"], .chip[data-xval="5000000"], .chip[data-rhv="5000000"], .chip[data-bjv="5000000"], .chip[data-mnv="5000000"], .chip[data-crv="5000000"], .chip[data-slv="5000000"], .chip[data-sbv="5000000"], .chip[data-wbv="5000000"] {
+      background: radial-gradient(circle at 32% 28%, #f472b6, #be185d 72%, #500724);
+    }
+    .chip[data-val="10000000"], .chip[data-bval="10000000"], .chip[data-aval="10000000"], .chip[data-pval="10000000"], .chip[data-bcval="10000000"], .chip[data-wval="10000000"], .chip[data-xval="10000000"], .chip[data-rhv="10000000"], .chip[data-bjv="10000000"], .chip[data-mnv="10000000"], .chip[data-crv="10000000"], .chip[data-slv="10000000"], .chip[data-sbv="10000000"], .chip[data-wbv="10000000"] {
+      background: radial-gradient(circle at 32% 28%, #38bdf8, #0369a1 72%, #082f49);
+    }
+    .chip[data-val="allin"], .chip[data-bval="allin"], .chip[data-aval="allin"], .chip[data-pval="allin"], .chip[data-bcval="allin"], .chip[data-wval="allin"], .chip[data-xval="allin"], .chip[data-rhv="allin"], .chip[data-bjv="allin"], .chip[data-mnv="allin"], .chip[data-crv="allin"], .chip[data-slv="allin"], .chip[data-sbv="allin"], .chip[data-wbv="allin"] {
+      width: 60px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 32% 28%, #ef4444, #991b1b 72%, #450a0a);
+      border-color: #fde047;
+      color: #fef08a;
+    }
+    .chip.selected {
+      transform: translateY(-6px) scale(1.12);
+      border: 4px solid #fef08a;
+      box-shadow: 0 10px 0 #5c2d06, 0 0 28px rgba(250, 204, 21, 0.85), inset 0 2px 6px rgba(255, 255, 255, 0.65);
+    }
+    .chip:active { transform: translateY(2px) scale(0.98); }
+
+    /* Glossy 3D Bead Road Dots (SunWin Tài/Xỉu Pearl & Obsidian Spheres) */
+    .dot {
+      box-shadow: inset 0 3px 5px rgba(255, 255, 255, 0.45), inset 0 -3px 5px rgba(0, 0, 0, 0.65), 0 3px 6px rgba(0, 0, 0, 0.55);
+      border: 1.5px solid rgba(255, 240, 200, 0.35);
+    }
+    .dot.T { background: radial-gradient(circle at 32% 28%, #52525b, #18181b 70%, #09090b); color: #fde047; }
+    .dot.X { background: radial-gradient(circle at 32% 28%, #ffffff, #e2e8f0 68%, #94a3b8); color: #111827; }
+
+    /* Extra Deep 3D Volumetric Casino Lighting & Realistic Grounded Dice */
+    .stage { overflow: hidden; }
+    .stage::after {
+      content: "";
+      position: absolute;
+      top: -35%;
+      left: 15%;
+      right: 15%;
+      height: 70%;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255, 240, 190, 0.16), transparent 72%);
+      pointer-events: none;
+    }
+    .dice {
+      filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.82));
+    }
+    .cube-face {
+      border-radius: 11px;
+      box-shadow:
+        inset 2px 2px 6px rgba(255, 255, 255, 0.42),
+        inset -3px -4px 8px rgba(40, 4, 4, 0.72),
+        0 0 0 1px rgba(255, 220, 220, 0.32);
+    }
+    .pip {
+      background: radial-gradient(circle at 65% 65%, #ffffff 35%, #cbd5e1 80%, #94a3b8 100%);
+      box-shadow: inset 1.5px 1.5px 3px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .pip.red {
+      background: radial-gradient(circle at 60% 60%, #fef9c3 30%, #facc15 72%, #b45309 100%);
+      box-shadow: inset 1.5px 1.5px 3px rgba(90, 20, 0, 0.65), 0 0 10px rgba(250, 204, 21, 0.75);
+    }
+    .dice.auto-spin { animation: none !important; }
+
+    /* =========================================================================
+       EXACT SUNWIN 3D BRUSHED CHAMPAGNE-BRONZE METALLIC CAPSULE (ALL 14 GAMES)
+       ========================================================================= */
+    .stage {
+      border: 4px solid #f7dfa7;
+      border-bottom: 10px solid #4d290f;
+      border-radius: 44px;
+      box-shadow:
+        0 0 0 3px #5c3312,
+        inset 0 0 0 3px rgba(255, 245, 214, 0.34),
+        inset 0 18px 34px rgba(255, 232, 185, 0.1),
+        inset 0 -24px 48px rgba(0, 0, 0, 0.88),
+        0 26px 56px rgba(0, 0, 0, 0.9);
+    }
+    #view-taixiu .stage {
+      border-radius: 56px;
+      background:
+        linear-gradient(150deg, rgba(242, 206, 148, 0.24) 0%, rgba(126, 78, 36, 0.38) 28%, rgba(36, 16, 8, 0.95) 56%, rgba(154, 105, 56, 0.34) 82%, rgba(44, 20, 9, 0.98) 100%),
+        url('/static/img/casino-vip-bg.jpg') center / cover no-repeat;
+    }
+    #view-taixiu .sun-wing.tai {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(254, 240, 138, 0.92) 0%, rgba(234, 179, 8, 0.55) 36%, rgba(92, 52, 18, 0.92) 72%, #2c1508 100%);
+      border: 3px solid #fff3c4;
+      border-radius: 42px 24px 24px 42px;
+      box-shadow: 0 10px 0 #321807, inset 0 2px 10px rgba(255, 250, 220, 0.65), 0 20px 36px rgba(0, 0, 0, 0.8);
+    }
+    #view-taixiu .sun-wing.xiu {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(180, 126, 72, 0.42) 0%, rgba(62, 34, 18, 0.94) 58%, #1a0c06 100%);
+      border: 3px solid #f0cf91;
+      border-radius: 24px 42px 42px 24px;
+      box-shadow: 0 10px 0 #1c0c04, inset 0 2px 8px rgba(255, 240, 200, 0.35), 0 20px 36px rgba(0, 0, 0, 0.85);
+    }
+    #view-taixiu .sun-wing.tai .sun-wing-title {
+      font-size: 52px;
+      color: #160903;
+      text-shadow: 0 0 24px #fef08a, 0 2px 0 rgba(255, 255, 255, 0.7);
+    }
+    #view-taixiu .sun-wing.xiu .sun-wing-title {
+      font-size: 52px;
+      background: linear-gradient(180deg, #ffffff 0%, #f5dca2 55%, #b47c3e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.95));
+      text-shadow: none;
+    }
+    #view-taixiu .sun-pit {
+      background: radial-gradient(circle at 50% 42%, #1a0b09 0%, #070303 68%, #020101 100%);
+      border: 7px solid #f2d59b;
+      box-shadow:
+        0 0 0 3px #5c3312,
+        0 14px 0 #3a1c08,
+        inset 0 20px 42px rgba(0, 0, 0, 0.98),
+        0 0 38px rgba(242, 213, 155, 0.42);
+      gap: 12px 18px;
+    }
+    .sun-pit .dice {
+      width: 58px !important;
+      height: 58px !important;
+      perspective: 280px;
+    }
+    .sun-pit .dice:first-child {
+      flex-basis: 100%;
+      display: flex;
+      justify-content: center;
+    }
+    .sun-pit .dice:first-child .cube-3d {
+      width: 58px;
+      height: 58px;
+    }
+    /* Directional 3D face shading so isometric cube edges look sharp & real */
+    .cube-face.f1 { filter: brightness(1.06); }
+    .cube-face.f5 { filter: brightness(1.18); }
+    .cube-face.f3 { filter: brightness(0.84); }
+    .cube-face.f4 { filter: brightness(0.76); }
+    .cube-face.f2 { filter: brightness(0.68); }
+
+    /* EXACT SUNWIN TÀI XỈU CAPSULE CROWN, SHOULDERS & INTEGRATED BEAD RIM */
+    .sun-tx-exact-stage {
+      position: relative;
+      padding: 16px 22px 14px !important;
+      border-radius: 62px !important;
+      overflow: visible !important;
+      margin-top: 20px;
+      background:
+        linear-gradient(180deg, #e7c285 0%, #8e5d2d 12%, #3a1d0c 46%, #7d4e24 88%, #d9aa6e 100%) !important;
+      border: 4px solid #fff0c2 !important;
+      box-shadow:
+        0 0 0 3px #4d290f,
+        inset 0 0 0 6px rgba(24, 10, 5, 0.72),
+        0 26px 56px rgba(0, 0, 0, 0.92) !important;
+    }
+    .sun-tx-crown {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: -34px;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 6;
+    }
+    .sun-tx-crown-group { display: flex; align-items: center; gap: 8px; }
+    .sun-tx-title-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .sun-tx-title-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #ffffff 0%, #fff3c4 45%, #d9a05b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.95));
+      line-height: 1;
+    }
+    .sun-tx-title-main .ico3d {
+      -webkit-text-fill-color: initial;
+      font-size: 28px;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.85));
+    }
+    .sun-tx-sid-hex {
+      background: linear-gradient(180deg, #3c1412, #1b0606);
+      border: 1.5px solid #e7c285;
+      border-radius: 999px;
+      padding: 2px 20px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #f5dca2;
+      letter-spacing: 0.06em;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
+    }
+    .sun-tx-shoulders {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 2px auto -10px;
+      position: relative;
+      z-index: 5;
+    }
+    .sun-tx-timer-oct {
+      min-width: 66px;
+      padding: 4px 16px;
+      text-align: center;
+      background: linear-gradient(180deg, #4b2314, #1c0a06);
+      border: 2px solid #f2d59b;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fbbf24;
+      text-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+    }
+    .sun-tx-bottom-rim {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .sun-tx-bead-track {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: linear-gradient(180deg, #1b0c06, #0a0402);
+      border: 1.5px solid #d4a056;
+      border-radius: 999px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.92);
+      overflow-x: auto;
+      min-height: 36px;
+    }
+    .tx-mini-bead {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      border: 1.5px solid rgba(255, 240, 200, 0.35);
+      box-shadow: inset 0 3px 4px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(0, 0, 0, 0.7), 0 2px 5px rgba(0, 0, 0, 0.65);
+    }
+    .tx-mini-bead.T { background: radial-gradient(circle at 32% 28%, #52525b, #18181b 70%, #09090b); color: transparent; }
+    .tx-mini-bead.X { background: radial-gradient(circle at 32% 28%, #ffffff, #e2e8f0 68%, #94a3b8); color: transparent; }
+    .tx-mini-bead.B { background: radial-gradient(circle at 32% 28%, #4ade80, #15803d); color: #fff; }
+    .tx-mini-bead.latest {
+      border: 2px solid #fde047;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+      color: #fde047 !important;
+    }
+    .tx-mini-bead.X.latest { color: #111827 !important; }
+
+    /* =========================================================================
+       ADAPTIVE MULTI-DEVICE RESPONSIVE SCALING (PHONE · TABLET · LAPTOP · 2K/4K)
+       ========================================================================= */
+    html { font-size: clamp(13px, 0.35vw + 11.5px, 17px); }
+    .poster-carousel { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+    .poster-card { scroll-snap-align: start; }
+
+    /* Ultra-wide / 2K / 4K Monitors (>= 1680px) */
+    @media (min-width: 1680px) {
+      .poster-card { flex: 0 0 236px; max-width: 236px; height: 376px; }
+      .poster-card .poster-title { font-size: 25px; }
+      .game-overlay-shell { max-width: 1680px; }
+      .chip { width: 56px; height: 56px; font-size: 12px; }
+    }
+
+    /* Tablet & Compact Laptop (720px – 1079px) */
+    @media (max-width: 1079px) {
+      .sun-top-shell { width: calc(100% + 24px); margin: 0 -12px 2px; }
+      .sun-top-bar { grid-template-columns: 1fr auto; gap: 8px; padding: 0 8px; }
+      .sun-top-wing.right { grid-column: 1 / -1; justify-content: center; border-radius: 0 0 22px 22px; }
+      .poster-card { flex: 0 0 180px; max-width: 180px; height: 290px; }
+      .poster-card .poster-title { font-size: 19px; }
+      #view-taixiu .sun-tx-grid { grid-template-columns: 1fr 210px 1fr; gap: 12px; }
+      #view-taixiu .sun-pit { width: 204px; height: 204px; }
+      .sun-pit .dice, .sun-pit .dice:first-child .cube-3d { width: 48px !important; height: 48px !important; }
+      #view-taixiu .sun-wing.tai .sun-wing-title, #view-taixiu .sun-wing.xiu .sun-wing-title { font-size: 36px; }
+      .chip { width: 46px; height: 46px; font-size: 10.5px; }
+      .playing-card { width: 66px; height: 96px; }
+      #wh-canvas { width: 230px; height: 230px; }
+    }
+
+    /* Mobile Phones (<= 719px) */
+    @media (max-width: 719px) {
+      body { padding: 0 6px 76px; }
+      .sun-top-shell { width: calc(100% + 12px); margin: 0 -6px 2px; }
+      .sun-top-bar { grid-template-columns: 1fr; gap: 5px; padding: 4px 6px; }
+      .sun-top-wing.left, .sun-top-wing.right, .sun-bal-capsule {
+        border-radius: 14px; padding: 5px 10px; justify-content: center; gap: 6px;
+      }
+      .sun-mini-logo { width: 34px; height: 34px; font-size: 9px; }
+      .sun-avatar-ring { width: 36px; height: 36px; margin-bottom: 0; font-size: 14px; }
+      .sun-name-pill { padding: 4px 10px; font-size: 12px; min-width: 80px; }
+      .sun-bal-screen { min-width: 130px; font-size: 16px; padding: 4px 10px; }
+      .sun-dollar-ico { font-size: 22px; }
+      .sun-plus-btn { width: 28px; height: 28px; font-size: 19px; }
+      .sun-wing-btn { padding: 2px 6px; font-size: 10.5px; }
+      .sun-wing-btn span.ico { font-size: 17px; }
+      .sun-sub-banner { width: 98%; font-size: 11px; padding: 4px 10px; }
+      .sun-cat-bar { gap: 4px; padding: 3px 6px; }
+      .sun-cat-btn { font-size: 11px; padding: 4px 10px; }
+      .poster-card { flex: 0 0 148px; max-width: 148px; height: 238px; border-radius: 13px; padding: 7px; }
+      .poster-card .poster-title { font-size: 16px; }
+      .poster-card .poster-sub { font-size: 9px; }
+      .poster-card .poster-pot { font-size: 11px; padding: 3px 7px; }
+
+      /* Mobile Full-Screen Game Overlay */
+      .game-overlay-backdrop { padding: 4px; }
+      .game-overlay-shell { max-height: 98vh; border-radius: 16px; border-width: 2.5px; }
+      .game-overlay-topbar { padding: 6px 10px; }
+      .game-overlay-body { padding: 8px 8px 18px; gap: 10px; }
+      .sun-icon-circle { width: 29px; height: 29px; font-size: 13px; }
+      .stage, .sun-tx-exact-stage { border-radius: 24px !important; padding: 14px 10px 12px !important; }
+      .sun-tx-crown { margin-top: -22px; }
+      .sun-tx-title-main { font-size: 20px; }
+      .sun-tx-title-main .ico3d { font-size: 18px; }
+      .sun-tx-sid-hex { font-size: 10.5px; padding: 1px 10px; }
+      .sun-tx-timer-oct { min-width: 50px; font-size: 16px; padding: 2px 10px; }
+      #view-taixiu .sun-tx-grid { grid-template-columns: 1fr; gap: 10px; }
+      #view-taixiu .sun-wing { min-height: 112px; padding: 10px; border-radius: 20px !important; }
+      #view-taixiu .sun-wing.tai .sun-wing-title, #view-taixiu .sun-wing.xiu .sun-wing-title { font-size: 32px; }
+      #view-taixiu .sun-pit { width: 178px; height: 178px; border-width: 5px; }
+      .sun-pit .dice, .sun-pit .dice:first-child .cube-3d { width: 44px !important; height: 44px !important; }
+      .bowl-area { width: 215px; height: 150px; }
+      .chip { width: 42px; height: 42px; font-size: 9.5px; border-width: 3px; }
+      .chips { gap: 6px; }
+      .playing-card { width: 56px; height: 82px; padding: 4px 5px; }
+      .card-center { font-size: 20px; }
+      #view-bounty .wb-cell { height: 48px; border-radius: 8px; }
+      #view-bounty .wb-cell svg { width: 34px; height: 34px; }
+      #view-bounty .wb-board { gap: 4px; }
+      #view-bounty .wb-spin-btn { width: 66px; height: 66px; font-size: 24px; }
+      #view-bounty .wb-round-btn { width: 40px; height: 40px; font-size: 14px; }
+      #view-bounty .wb-mult-step.cur { font-size: 22px; padding: 2px 12px; }
+      #wh-canvas { width: 196px; height: 196px; }
+      #view-slots .slot-reel { width: 68px; height: 78px; font-size: 34px; }
+      #view-slots .slot-machine { gap: 8px; padding: 12px 14px; }
+      .bottom-dock { border-radius: 20px 20px 0 0; padding: 4px 6px 6px; gap: 2px; }
+      .dock-item { font-size: 9.5px; padding: 2px 3px; }
+      .dock-item span:first-child { font-size: 16px; }
+      .dock-center { font-size: 12.5px; padding: 8px 6px; margin-top: -10px; }
+      #float-admin-btn { right: 8px; bottom: 68px; padding: 7px 12px; font-size: 11.5px; }
+    }
+
+    /* Extra Small Phones (<= 400px) */
+    @media (max-width: 400px) {
+      .poster-card { flex: 0 0 132px; max-width: 132px; height: 214px; }
+      .chip { width: 38px; height: 38px; font-size: 9px; }
+      #view-bounty .wb-cell { height: 42px; }
+      #view-bounty .wb-cell svg { width: 30px; height: 30px; }
+    }
   </style>
 </head>
 <body>
   <div class="toast" id="toast"></div>
   <div class="container">
-    <div class="marquee-bar glass">
-      <div class="live-pill"><span class="live-dot"></span> <span id="online-count">1,248</span> đang chơi</div>
-      <div class="marquee-text" id="marquee-text">🎉 Chào mừng đến với Luxury Game Hub — Chúc mừng [MinhPro88] vừa thắng +250,000 xu tại Tài Xỉu!</div>
+    <!-- EXACT SCULPTED BRONZE-GOLD TOP BAR -->
+    <div class="sun-top-shell">
+      <header class="sun-top-bar">
+        <div class="sun-top-wing left">
+          <div class="sun-mini-logo" title="SUN HUB"><span>☀️</span><span>SUN</span></div>
+          <div class="sun-avatar-ring" id="user-avatar" onclick="document.getElementById('open-auth-btn').click()" title="Tài khoản">K</div>
+          <div class="sun-name-pill" id="user-name" onclick="document.getElementById('open-auth-btn').click()" title="Đăng nhập / Tài khoản">Khách</div>
+          <button type="button" class="btn btn-gold-pill" id="open-auth-btn" style="padding:5px 12px;font-size:11.5px;margin-left:auto;">ĐĂNG NHẬP</button>
+        </div>
+
+        <div class="sun-bal-capsule">
+          <span class="sun-dollar-ico">$</span>
+          <div class="sun-bal-screen"><span id="balance">100,000</span></div>
+          <button type="button" class="sun-plus-btn" id="open-wallet-btn" title="Nạp / Rút xu ảo">+</button>
+        </div>
+
+        <div class="sun-top-wing right">
+          <button type="button" class="sun-wing-btn" onclick="document.getElementById('open-leader-btn').click()">
+            <span class="ico">🔔</span><span>Tin Tức</span>
+          </button>
+          <div class="sun-wing-sep" id="admin-link-sep" style="display:none;"></div>
+          <a href="/admin" class="sun-wing-btn" id="admin-link-btn" style="display:none;color:#fde047;">
+            <span class="ico">⚙️</span><span>Chỉnh Cầu</span>
+          </a>
+          <div class="sun-wing-sep"></div>
+          <button type="button" class="sun-wing-btn" id="zoom-btn" title="Đổi tỉ lệ thu nhỏ / phóng to màn hình">
+            <span class="ico">🔍</span><span id="zoom-lbl">Tỉ Lệ</span>
+          </button>
+          <div class="sun-wing-sep"></div>
+          <button type="button" class="sun-wing-btn" id="bgm-btn" title="Bật / Tắt Nhạc Nền">
+            <span class="ico">🎵</span><span>Nhạc Nền</span>
+          </button>
+          <div class="sun-wing-sep"></div>
+          <button type="button" class="sun-wing-btn" id="sound-btn" title="Bật / Tắt Âm Thanh">
+            <span class="ico">🔊</span><span>Âm Thanh</span>
+          </button>
+        </div>
+      </header>
+      <div class="sun-sub-banner">
+        <span class="live-pill" style="padding:2px 8px;font-size:11px;"><span class="live-dot"></span> <span id="online-count">1,248</span></span>
+        <span class="marquee-text" id="marquee-text" style="text-align:center;">🎉 Chào mừng đến với <strong>SUN HUB</strong> — Giải trí xu ảo 3D đồng bộ cầu thời gian thực!</span>
+      </div>
     </div>
 
-    <header class="header glass" style="border:2px solid rgba(245,185,66,0.45);background:linear-gradient(180deg,#3b1518,#1a080a);">
-      <div class="brand">
-        <div class="brand-icon" style="border-radius:50%;background:radial-gradient(circle at 30% 30%,#fde68a,#f59e0b 65%,#991b1b);">☀️</div>
-        <div>
-          <h1>LUXURY GAME HUB</h1>
-          <p>Cổng giải trí mô phỏng xu ảo — Không quy đổi tiền thật</p>
-        </div>
-      </div>
-      <div class="wallet">
-        <div class="user-pill">
-          <span class="avatar-dot" id="user-avatar">K</span>
-          <span id="user-name">Khách</span>
-        </div>
-        <div class="balance-box">$ <span id="balance">100,000</span></div>
-        <a href="/admin" class="btn" id="admin-link-btn" style="border-color:var(--gold);color:var(--gold);text-decoration:none;">⚙️ Chỉnh Cầu</a>
-        <button class="btn btn-purple-pill" id="open-wallet-btn">NẠP / RÚT</button>
-        <button class="btn btn-gold-pill" id="open-auth-btn">ĐĂNG NHẬP</button>
-        <button class="btn" id="sound-btn">🔊</button>
-      </div>
-    </header>
-
-    <div style="text-align:center;font-size:12px;color:#fde68a;opacity:0.9;">
-      <strong style="color:var(--gold)">LUXURY GAME HUB</strong> — Hệ thống mô phỏng xu ảo giải trí offline đa trò chơi.
+    <!-- CATEGORY FILTER BAR (< ALL | MINIGAMES | SLOTS | GAME BÀI | LIVESTREAM >) -->
+    <div class="sun-cat-bar" id="sun-cat-bar">
+      <button type="button" class="sun-cat-arrow" id="cat-prev" title="Cuộn trái">‹</button>
+      <button type="button" class="sun-cat-btn active" data-cat="all">ALL</button>
+      <button type="button" class="sun-cat-btn" data-cat="minigames">MINIGAMES</button>
+      <button type="button" class="sun-cat-btn" data-cat="slots">SLOTS</button>
+      <button type="button" class="sun-cat-btn" data-cat="card">GAME BÀI</button>
+      <button type="button" class="sun-cat-btn" data-cat="live">LIVESTREAM</button>
+      <button type="button" class="sun-cat-arrow" id="cat-next" title="Cuộn phải">›</button>
     </div>
 
-    <section class="stats-bar glass">
+    <!-- ADMIN-ONLY ON-SCREEN CHỈNH CẦU PANEL (CHỈ ADMIN MỚI NHÌN THẤY NGOÀI MÀN HÌNH CHÍNH) -->
+    <section id="lobby-admin-panel" style="display:none;flex-direction:column;gap:10px;width:100%;padding:12px 18px;border-radius:18px;background:linear-gradient(180deg,rgba(78,34,12,0.95),rgba(30,11,5,0.98));border:2px solid #facc15;box-shadow:0 0 24px rgba(250,204,21,0.32),0 10px 26px rgba(0,0,0,0.75);">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="background:linear-gradient(180deg,#fde047,#d97706);color:#2b0f03;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">👑 ADMIN ONLY</span>
+          <strong style="color:#fde68a;font-size:14.5px;letter-spacing:0.03em;">⚙️ CHỈNH CẦU TRỰC TIẾP CÁC TRÒ CHƠI</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <select id="la-game" class="btn" style="padding:5px 10px;font-size:12.5px;background:#1c0b06;color:#fde68a;border-color:#d4a056;">
+            <option value="taixiu">🎲 Tài Xỉu</option>
+            <option value="sicbo">💠 Sicbo Tài Phú</option>
+            <option value="xocdia">🪙 Xóc Đĩa</option>
+            <option value="baccarat">🃏 Baccarat</option>
+            <option value="rongho">🐉 Hổ Rồng</option>
+            <option value="baucua">🦀 Bầu Cua</option>
+            <option value="wheel">🎡 Vòng Quay</option>
+            <option value="aviator">🐦‍🔥 Phụng Hoàng (Aviator)</option>
+          </select>
+          <span style="font-size:12px;color:#f3d5a5;font-weight:700;">Phiên #</span>
+          <input type="number" id="la-sid" style="width:82px;padding:5px 8px;border-radius:8px;background:#140704;color:#fde047;border:1.5px solid #d4a056;font-weight:800;font-size:12.5px;" />
+          <button type="button" class="btn" id="la-sid-next" style="padding:4px 9px;font-size:11.5px;" title="Chuyển sang phiên kế tiếp">+1 Phiên</button>
+          <a href="/admin" class="btn btn-gold" style="padding:5px 12px;font-size:11.5px;text-decoration:none;">Trang Admin ↗</a>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;" id="la-btns"></div>
+
+      <div id="la-aviator-custom" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:#fde68a;font-weight:700;">Hệ số nổ tùy chỉnh (x):</span>
+        <input type="number" id="la-av-val" step="0.1" min="1" value="25.0" style="width:90px;padding:4px 8px;border-radius:8px;background:#140704;color:#fde047;border:1.5px solid #d4a056;font-weight:800;font-size:12.5px;" />
+        <button type="button" class="btn btn-gold" id="la-av-apply" style="padding:4px 12px;font-size:12px;">Áp dụng hệ số</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;border-top:1px dashed rgba(245,185,66,0.3);padding-top:7px;">
+        <span id="la-status" style="color:#4ade80;font-weight:700;">Chọn game &amp; bấm nút để ép kết quả phiên ngay lập tức!</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="la-presets" style="color:#f3d5a5;font-size:11.5px;"></span>
+          <button type="button" class="btn" id="la-clear-hist" style="padding:3px 9px;font-size:11px;border-color:#ef4444;color:#fca5a5;">🧹 Xóa lịch sử cầu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TALL FULL-BLEED 3D PORTRAIT GAME CAROUSEL -->
+    <nav class="poster-carousel" id="game-tabs">
+      <div class="poster-card game-tab has-art active" data-view="taixiu" data-cat="minigames live" style="background-image:url('/static/img/card-taixiu.jpg');">
+        <span class="poster-badge live">● LIVE</span>
+        <div class="poster-art">🎲</div>
+        <div class="poster-title">TÀI XỈU</div>
+        <div class="poster-sub">CẦU ĐỒNG BỘ 3D</div>
+        <div class="poster-pot"><b>$</b><span>210,784,340</span></div>
+      </div>
+
+      <div class="poster-card game-tab has-art" data-view="rongho" data-cat="card live" style="background-image:url('/static/img/card-rongho.jpg');">
+        <div class="poster-art">🐉</div>
+        <div class="poster-title">HỔ RỒNG</div>
+        <div class="poster-sub">DRAGON VS TIGER</div>
+        <div class="poster-pot"><b>$</b><span>101,347,870</span></div>
+      </div>
+
+      <div class="poster-card game-tab has-art" data-view="sicbo" data-cat="minigames live" style="background-image:url('/static/img/card-sicbo.jpg');">
+        <span class="poster-badge">X88</span>
+        <div class="poster-art">💠</div>
+        <div class="poster-title">SICBO<br/>TÀI PHÚ</div>
+        <div class="poster-sub">MD5 · 1:50</div>
+        <div class="poster-pot"><b>$</b><span>79,888,000</span></div>
+      </div>
+
+      <div class="poster-card game-tab has-art" data-view="xocdia" data-cat="minigames live" style="background-image:url('/static/img/card-xocdia.jpg');">
+        <span class="poster-badge live">● LIVE</span>
+        <div class="poster-art">🪙</div>
+        <div class="poster-title">XÓC ĐĨA<br/>TỨ LINH</div>
+        <div class="poster-sub">4 QUÂN VỊ 3D</div>
+        <div class="poster-pot"><b>$</b><span>551,223,507</span></div>
+      </div>
+
+      <div class="poster-card game-tab has-art" data-view="bounty" data-cat="slots" style="background-image:url('/static/img/card-bounty.jpg');">
+        <span class="poster-badge">3600 ĐƯỜNG</span>
+        <div class="poster-art">🤠</div>
+        <div class="poster-title">QUYẾT CHIẾN</div>
+        <div class="poster-sub">KHUNG VÀNG · x1024</div>
+        <div class="poster-pot"><b>$</b><span>128,600,000</span></div>
+      </div>
+
+      <div class="poster-card game-tab has-art" data-view="aviator" data-cat="slots minigames" style="background-image:url('/static/img/card-phoenix.jpg');">
+        <span class="poster-badge">AVIATOR</span>
+        <div class="poster-art">🐦‍🔥</div>
+        <div class="poster-title">PHỤNG<br/>HOÀNG</div>
+        <div class="poster-sub">HỆ SỐ VÔ HẠN</div>
+        <div class="poster-pot"><b>$</b><span>58,353,789</span></div>
+      </div>
+
+      <div class="poster-card game-tab" data-view="slots" data-cat="slots" style="background-image:linear-gradient(180deg,rgba(180,83,9,0.5),rgba(30,10,3,0.92)),url('/static/img/casino-vip-bg.jpg');">
+        <span class="poster-badge">JACKPOT</span>
+        <div class="poster-art">🎰</div>
+        <div class="poster-title">QUAY HŨ<br/>777</div>
+        <div class="poster-sub">NỔ HŨ 100x</div>
+        <div class="poster-pot"><b>$</b><span>103,131,679</span></div>
+      </div>
+
+      <div class="poster-card game-tab" data-view="baccarat" data-cat="card live" style="background-image:linear-gradient(180deg,rgba(16,95,72,0.55),rgba(4,24,18,0.92)),url('/static/img/casino-vip-bg.jpg');">
+        <span class="poster-badge">VIP</span>
+        <div class="poster-art">🃏</div>
+        <div class="poster-title">BACCARAT</div>
+        <div class="poster-sub">NẶN BÀI 3D</div>
+        <div class="poster-pot"><b>$</b><span>42,880,100</span></div>
+      </div>
+
+      <div class="poster-card game-tab" data-view="poker" data-cat="card" style="background-image:linear-gradient(180deg,rgba(30,58,138,0.58),rgba(8,14,38,0.94)),url('/static/img/casino-vip-bg.jpg');">
+        <div class="poster-art">♠️</div>
+        <div class="poster-title">POKER</div>
+        <div class="poster-sub">ROYAL FLUSH 250x</div>
+        <div class="poster-pot"><b>$</b><span>19,200,000</span></div>
+      </div>
+
+      <div class="poster-card game-tab" data-view="blackjack" data-cat="card" style="background-image:linear-gradient(180deg,rgba(6,95,70,0.58),rgba(3,28,20,0.94)),url('/static/img/casino-vip-bg.jpg');">
+        <div class="poster-art">🂡</div>
+        <div class="poster-title">XÌ DÁCH</div>
+        <div class="poster-sub">BLACKJACK 21</div>
+        <div class="poster-pot"><b>$</b><span>24,750,000</span></div>
+      </div>
+
+      <div class="poster-card game-tab" data-view="mines" data-cat="minigames" style="background-image:linear-gradient(180deg,rgba(15,118,110,0.55),rgba(4,26,30,0.94)),url('/static/img/casino-vip-bg.jpg');">
+        <div class="poster-art">💎</div>
+        <div class="poster-title">ĐÀO MÌN</div>
+        <div class="poster-sub">KHO BÁU 5x5</div>
+        <div class="poster-pot"><b>$</b><span>31,900,400</span></div>
+      </div>
+
+      <div class="poster-card game-tab" data-view="baucua" data-cat="minigames" style="background-image:linear-gradient(180deg,rgba(133,77,14,0.58),rgba(38,14,4,0.94)),url('/static/img/bounty-bg.jpg');">
+        <div class="poster-art">🦀</div>
+        <div class="poster-title">BẦU CUA</div>
+        <div class="poster-sub">6 LINH VẬT</div>
+        <div class="poster-pot"><b>$</b><span>21,640,000</span></div>
+      </div>
+
+      <div class="poster-card game-tab" data-view="wheel" data-cat="minigames" style="background-image:linear-gradient(180deg,rgba(157,23,77,0.58),rgba(34,6,22,0.94)),url('/static/img/casino-vip-bg.jpg');">
+        <div class="poster-art">🎡</div>
+        <div class="poster-title">VÒNG QUAY</div>
+        <div class="poster-sub">ROULETTE 3D</div>
+        <div class="poster-pot"><b>$</b><span>17,500,000</span></div>
+      </div>
+
+      <div class="poster-card game-tab" data-view="carrier" data-cat="minigames slots" style="background-image:linear-gradient(180deg,rgba(29,78,216,0.45),rgba(6,16,42,0.92)),url('/static/img/carrier-bg.jpg');">
+        <span class="poster-badge">NEW</span>
+        <div class="poster-art">🛩️</div>
+        <div class="poster-title">HẠ CÁNH</div>
+        <div class="poster-sub">TÀU SÂN BAY</div>
+        <div class="poster-pot"><b>$</b><span>44,120,000</span></div>
+      </div>
+    </nav>
+
+    <section class="stats-bar glass" style="padding:8px 16px;">
       <div class="stats-items">
         <span>Đã đánh: <strong id="stat-wagered" style="color:var(--gold)">0</strong> xu</span>
         <span>Tổng nhận: <strong id="stat-payout">0</strong> xu</span>
         <span>Lời / Lỗ: <strong id="stat-net">0</strong> xu</span>
         <span>Số phiên: <strong id="stat-rounds">0</strong></span>
       </div>
-      <button class="btn" id="reset-stats-btn" style="padding:5px 10px;font-size:12px;">Đặt lại thống kê</button>
+      <button class="btn" id="reset-stats-btn" style="padding:4px 10px;font-size:12px;">Đặt lại thống kê</button>
     </section>
 
-    <nav class="poster-carousel" id="game-tabs">
-      <div class="poster-card game-tab active" data-view="taixiu" style="background:linear-gradient(180deg,#7f1d1d,#2b080a);">
-        <span class="poster-badge">HOT</span>
-        <div class="poster-art">🎲</div>
-        <div class="poster-title">TÀI XỈU</div>
-        <div class="poster-pot">$ 55,016,828</div>
-      </div>
-      <div class="poster-card game-tab" data-view="sicbo" style="background:linear-gradient(180deg,#991b1b,#450a0a);">
-        <span class="poster-badge">TÀI PHÚ</span>
-        <div class="poster-art">💠</div>
-        <div class="poster-title">SICBO TÀI PHÚ</div>
-        <div class="poster-pot">$ 79,888,000</div>
-      </div>
-      <div class="poster-card game-tab" data-view="xocdia" style="background:linear-gradient(180deg,#9a3412,#2b0d06);">
-        <span class="poster-badge">LIVE</span>
-        <div class="poster-art">🪙</div>
-        <div class="poster-title">XÓC ĐĨA</div>
-        <div class="poster-pot">$ 36,117,900</div>
-      </div>
-      <div class="poster-card game-tab" data-view="baccarat" style="background:linear-gradient(180deg,#581c87,#1e0730);">
-        <div class="poster-art">🃏</div>
-        <div class="poster-title">BACCARAT</div>
-        <div class="poster-pot">$ 42,880,100</div>
-      </div>
-      <div class="poster-card game-tab" data-view="rongho" style="background:linear-gradient(180deg,#991b1b,#1f0707);">
-        <div class="poster-art">🐉</div>
-        <div class="poster-title">RỒNG HỔ</div>
-        <div class="poster-pot">$ 28,410,500</div>
-      </div>
-      <div class="poster-card game-tab" data-view="aviator" style="background:linear-gradient(180deg,#9f1239,#22040d);">
-        <span class="poster-badge">AVIATOR</span>
-        <div class="poster-art">✈️</div>
-        <div class="poster-title">LÁI MÁY BAY</div>
-        <div class="poster-pot">$ 58,353,789</div>
-      </div>
-      <div class="poster-card game-tab" data-view="slots" style="background:linear-gradient(180deg,#b45309,#2a1203);">
-        <span class="poster-badge">JACKPOT</span>
-        <div class="poster-art">🎰</div>
-        <div class="poster-title">QUAY HŨ</div>
-        <div class="poster-pot">$ 103,131,679</div>
-      </div>
-      <div class="poster-card game-tab" data-view="poker" style="background:linear-gradient(180deg,#1e3a8a,#09122e);">
-        <div class="poster-art">♠️</div>
-        <div class="poster-title">POKER</div>
-        <div class="poster-pot">$ 19,200,000</div>
-      </div>
-      <div class="poster-card game-tab" data-view="blackjack" style="background:linear-gradient(180deg,#065f46,#032119);">
-        <div class="poster-art">🂡</div>
-        <div class="poster-title">XÌ DÁCH</div>
-        <div class="poster-pot">$ 24,750,000</div>
-      </div>
-      <div class="poster-card game-tab" data-view="mines" style="background:linear-gradient(180deg,#0f766e,#042321);">
-        <div class="poster-art">💎</div>
-        <div class="poster-title">ĐÀO MÌN</div>
-        <div class="poster-pot">$ 31,900,400</div>
-      </div>
-      <div class="poster-card game-tab" data-view="baucua" style="background:linear-gradient(180deg,#854d0e,#261604);">
-        <div class="poster-art">🦀</div>
-        <div class="poster-title">BẦU CUA</div>
-        <div class="poster-pot">$ 21,640,000</div>
-      </div>
-      <div class="poster-card game-tab" data-view="wheel" style="background:linear-gradient(180deg,#be185d,#2e0617);">
-        <div class="poster-art">🎡</div>
-        <div class="poster-title">VÒNG QUAY</div>
-        <div class="poster-pot">$ 17,500,000</div>
-      </div>
-      <div class="poster-card game-tab" data-view="carrier" style="background:linear-gradient(180deg,#1d4ed8,#08153b);">
-        <span class="poster-badge">NEW</span>
-        <div class="poster-art">🛩️</div>
-        <div class="poster-title">HẠ CÁNH</div>
-        <div class="poster-pot">$ 44,120,000</div>
-      </div>
-    </nav>
-
+    <!-- POPUP GAME OVERLAY (CHỈ NỔI LÊN KHI BẤM CHỌN GAME) -->
+    <div class="game-overlay-backdrop" id="game-overlay">
+      <div class="game-overlay-shell" id="game-overlay-shell">
+        <div class="game-overlay-topbar">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="sun-icon-circle" onclick="document.getElementById('open-leader-btn').click()" title="Bảng Xếp Hạng">🏆</button>
+            <button type="button" class="sun-icon-circle" onclick="document.getElementById('open-wallet-btn').click()" title="Nạp / Rút xu">💳</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;background:rgba(16,6,4,0.78);border:1.5px solid #f2d297;border-radius:999px;padding:4px 20px;">
+            <span style="font-size:17px;">🎲</span>
+            <strong id="overlay-game-title" style="font-family:Georgia,serif;font-size:17px;color:#fde68a;letter-spacing:0.05em;text-transform:uppercase;">TÀI XỈU</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <a href="/admin" class="sun-icon-circle" id="overlay-admin-btn" style="display:none;background:radial-gradient(circle at 32% 28%,#f59e0b,#78350f);border-color:#fef08a;text-decoration:none;" title="Admin Chỉnh Cầu">⚙️</a>
+            <button type="button" class="sun-icon-circle" onclick="document.getElementById('bgm-btn').click()" title="Bật / Tắt Nhạc Nền">🎵</button>
+            <button type="button" class="sun-icon-circle" onclick="document.getElementById('sound-btn').click()" title="Bật / Tắt Âm Thanh">🔊</button>
+            <button type="button" class="sun-icon-circle" id="close-game-overlay" style="background:radial-gradient(circle at 32% 28%,#ef4444,#7f1d1d);border-color:#fecaca;" title="Về Sảnh (Esc)">✕</button>
+          </div>
+        </div>
+        <div class="game-overlay-body" id="game-overlay-body">
     <!-- UNIVERSAL 30S SESSION COUNTDOWN FOR EACH GAME -->
     <section class="glass" style="padding:11px 16px;display:flex;flex-direction:column;gap:8px;">
       <div class="tx-session-bar">
@@ -1296,29 +3511,48 @@
     <!-- MAIN ARENA: GAME TABLE (LEFT) + FLOATING CHAT PANEL (RIGHT) -->
     <div class="main-arena">
       <div class="arena-left">
-        <!-- TÀI XỈU (SUNWIN 3-COLUMN BRONZE BEZEL) -->
+        <!-- TÀI XỈU (EXACT SUNWIN 3D BRONZE CAPSULE) -->
         <div id="view-taixiu" class="game-view active">
-          <section class="stage">
-            <div style="display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;gap:6px;">
-              <span style="font-size:15px;font-weight:900;color:#fde68a;letter-spacing:0.04em;">🎲 TÀI XỈU</span>
-              <span style="font-size:11px;color:#fde68a;opacity:0.85;">🔐 MD5: <span id="tx-md5">a8f4c91e0b2d771a9e33c0b41f92d810</span></span>
+          <section class="stage sun-tx-exact-stage">
+            <div class="sun-tx-crown">
+              <div class="sun-tx-crown-group">
+                <button type="button" class="sun-icon-circle" onclick="document.getElementById('roadmap').scrollIntoView({behavior:'smooth'})" title="Soi cầu chi tiết">📈</button>
+                <button type="button" class="sun-icon-circle" onclick="showToast('Tài (11–17) · Xỉu (4–10) · Bão ăn 1:30!')" title="Luật chơi">?</button>
+                <button type="button" class="sun-icon-circle" onclick="showToast('MD5: ' + document.getElementById('tx-md5').textContent)" title="Mã kiểm chứng MD5">i</button>
+              </div>
+
+              <div class="sun-tx-title-wrap">
+                <div class="sun-tx-title-main">
+                  <span class="ico3d">🎲</span><span>TÀI XỈU</span><span class="ico3d">🪙</span>
+                </div>
+                <div class="sun-tx-sid-hex">#<span id="tx-sid-badge">1042</span> · <span id="tx-md5" style="font-size:10px;opacity:0.78;">a8f4c91e0b2d</span></div>
+              </div>
+
+              <div class="sun-tx-crown-group">
+                <button type="button" class="sun-icon-circle" onclick="document.getElementById('open-leader-btn').click()" title="Bảng Xếp Hạng">🏆</button>
+                <button type="button" class="sun-icon-circle" onclick="document.getElementById('chat-panel').scrollIntoView({behavior:'smooth'})" title="Chat phòng">💬</button>
+                <button type="button" class="sun-icon-circle" onclick="document.getElementById('close-game-overlay').click()" title="Đóng">✕</button>
+              </div>
             </div>
-            <div class="status-banner" id="status-banner">Chọn mức chip và đặt cược — Tự động lắc khi hết 30s!</div>
+
+            <div class="sun-tx-shoulders">
+              <span class="sun-crowd-pill" id="crowd-tai">👥 1546</span>
+              <span class="sun-tx-timer-oct" id="pit-timer">30</span>
+              <span class="sun-crowd-pill" id="crowd-xiu">👥 2103</span>
+            </div>
 
             <div class="sun-tx-grid">
               <div class="sun-wing tai" data-bet="tai">
-                <span class="sun-crowd-pill" id="crowd-tai">👥 1574</span>
                 <div class="sun-wing-title">TÀI</div>
-                <div class="sun-pool-bar" id="pool-tai">12,450,000</div>
+                <div class="sun-pool-bar" id="pool-tai">798,116,114</div>
                 <div class="sun-bet-btn" id="amt-tai">ĐẶT CƯỢC</div>
               </div>
 
-              <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-                <span class="timer-badge" id="pit-timer" style="font-size:15px;padding:3px 14px;">30</span>
+              <div style="display:flex;flex-direction:column;align-items:center;">
                 <div class="sun-pit" id="bowl-area">
-                  <div class="dice auto-spin" id="dice-0"></div>
-                  <div class="dice auto-spin" id="dice-1"></div>
-                  <div class="dice auto-spin" id="dice-2"></div>
+                  <div class="dice" id="dice-0"></div>
+                  <div class="dice" id="dice-1"></div>
+                  <div class="dice" id="dice-2"></div>
                   <div class="bowl-lid open" id="bowl-lid">
                     <span>KÉO ĐỂ NẶN BÁT</span>
                   </div>
@@ -1326,13 +3560,19 @@
               </div>
 
               <div class="sun-wing xiu" data-bet="xiu">
-                <span class="sun-crowd-pill" id="crowd-xiu">👥 1390</span>
                 <div class="sun-wing-title">XỈU</div>
-                <div class="sun-pool-bar" id="pool-xiu">11,800,000</div>
+                <div class="sun-pool-bar" id="pool-xiu">798,116,114</div>
                 <div class="sun-bet-btn" id="amt-xiu">ĐẶT CƯỢC</div>
               </div>
             </div>
 
+            <div class="sun-tx-bottom-rim">
+              <button type="button" class="sun-icon-circle" onclick="document.getElementById('roadmap').scrollIntoView({behavior:'smooth'})" title="Lịch sử phiên">📋</button>
+              <div class="sun-tx-bead-track" id="tx-mini-roadmap"></div>
+              <button type="button" class="sun-icon-circle" onclick="document.getElementById('peek-toggle-btn').click()" title="Bật / Tắt Nặn Bát">✋</button>
+            </div>
+
+            <div class="status-banner" id="status-banner" style="font-size:12.5px;padding:4px 14px;">Chọn mức chip và đặt cược — Tự động lắc khi hết 30s!</div>
             <div class="result-readout" id="result-readout"></div>
           </section>
 
@@ -1370,6 +3610,7 @@
         <div id="view-carrier" class="game-view"></div>
         <div id="view-slots" class="game-view"></div>
         <div id="view-sicbo" class="game-view"></div>
+        <div id="view-bounty" class="game-view"></div>
 
         <!-- UNIVERSAL SOI CẦU CHO TẤT CẢ TRÒ CHƠI -->
         <section class="history-panel glass">
@@ -1407,16 +3648,36 @@
         </form>
       </aside>
     </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- BOTTOM FLOATING METALLIC DOCK -->
-  <footer class="bottom-dock">
-    <button type="button" class="dock-item" id="open-leader-btn"><span>🏆</span><span>Top Xu</span></button>
-    <button type="button" class="dock-item" onclick="document.getElementById('open-wallet-btn').click()"><span>💳</span><span>Nạp / Rút</span></button>
-    <button type="button" class="dock-center" onclick="document.getElementById('game-tabs').scrollIntoView({behavior:'smooth'})">☀️ SẢNH GAME</button>
-    <button type="button" class="dock-item" onclick="document.getElementById('comment-list').scrollIntoView({behavior:'smooth'})"><span>💬</span><span>Live Chat</span></button>
-    <button type="button" class="dock-item" onclick="document.getElementById('open-auth-btn').click()"><span>👤</span><span>Tài Khoản</span></button>
-  </footer>
+  <!-- EXACT SCULPTED BRONZE-GOLD BOTTOM NAVIGATION DOCK -->
+  <div class="sun-bottom-wrap">
+    <button type="button" class="sun-float-orb" id="open-leader-btn" title="Bảng Xếp Hạng & Jackpots">
+      <span class="big">🏆</span><span>Jackpots</span>
+    </button>
+
+    <footer class="bottom-dock">
+      <button type="button" class="dock-item" onclick="document.getElementById('open-wallet-btn').click()"><span>🪙</span><span>Nạp Xu</span></button>
+      <button type="button" class="dock-item" onclick="document.getElementById('open-leader-btn').click()"><span>⭐</span><span>Top Xu</span></button>
+      <button type="button" class="dock-center" onclick="document.getElementById('open-wallet-btn').click()">RÚT TIỀN</button>
+      <a href="/admin" class="dock-item" id="dock-admin-btn" style="display:none;"><span class="dock-live-tag">ADMIN</span><span>⚙️</span><span>Chỉnh Cầu</span></a>
+      <button type="button" class="dock-item" id="dock-history-btn" onclick="document.getElementById('open-auth-btn').click()"><span>👤</span><span>Tài Khoản</span></button>
+      <button type="button" class="dock-item" onclick="window.openGameOverlay && window.openGameOverlay(); setTimeout(()=>document.getElementById('chat-panel').scrollIntoView({behavior:'smooth'}),80)"><span>💬</span><span>Live Chat</span></button>
+    </footer>
+
+    <button type="button" class="sun-float-orb" onclick="window.openGameOverlay && window.openGameOverlay()" title="Mở bàn chơi đang chọn">
+      <span class="orb-cnt">14</span>
+      <span class="big">🎮</span><span>MINI GAME</span>
+    </button>
+  </div>
+
+  <!-- FLOATING ADMIN-ONLY CHỈNH CẦU BUTTON (CHỈ ADMIN MỚI THẤY NGOÀI MÀN HÌNH) -->
+  <a href="/admin" id="float-admin-btn" style="display:none;position:fixed;right:16px;bottom:92px;z-index:62;padding:10px 18px;border-radius:999px;background:linear-gradient(180deg,#fde047 0%,#d97706 60%,#92400e 100%);border:2.5px solid #fffbeb;color:#2b0f03;font-size:13.5px;font-weight:900;letter-spacing:0.04em;text-decoration:none;box-shadow:0 6px 0 #451a03,0 0 26px rgba(250,204,21,0.85);align-items:center;gap:6px;">
+    ⚙️ CHỈNH CẦU
+  </a>
 
   <!-- LEADERBOARD MODAL -->
   <div class="modal-backdrop" id="leader-modal">
@@ -1519,6 +3780,7 @@
       carrier: "Hạ Cánh Tàu Sân Bay",
       slots: "Quay Hũ Jackpot",
       sicbo: "Sicbo Tài Phú",
+      bounty: "Quyết Chiến Giành Tiền Thưởng",
     };
 
     let token = localStorage.getItem("hub_token") || "";
@@ -1534,20 +3796,242 @@
 
     const fmt = (n) => Number(n || 0).toLocaleString("vi-VN");
 
-    function playBeep(freq = 520, duration = 0.06) {
+    let _ac = null;
+    function getAudioCtx() {
+      if (!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (_ac.state === "suspended") _ac.resume().catch(() => {});
+      return _ac;
+    }
+
+    function playTone(freq, startOffset, dur, type = "triangle", vol = 0.08, endFreq = null) {
       if (!soundOn) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = getAudioCtx();
+        const t = ctx.currentTime + startOffset;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.value = 0.07;
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), t + dur);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.015, dur * 0.2));
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
+        osc.start(t);
+        osc.stop(t + dur + 0.01);
       } catch (_) {}
     }
+
+    function playNoiseBurst(startOffset, dur, filterFreq = 1200, vol = 0.07) {
+      if (!soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = filterFreq;
+        filter.Q.value = 1.6;
+        const gain = ctx.createGain();
+        const t = ctx.currentTime + startOffset;
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(t);
+      } catch (_) {}
+    }
+
+    function playSfx(kind = "click") {
+      if (!soundOn) return;
+      if (kind === "chip") {
+        playTone(1750, 0, 0.038, "triangle", 0.09, 2400);
+        playTone(2350, 0.025, 0.032, "sine", 0.06, 1900);
+      } else if (kind === "card") {
+        playNoiseBurst(0, 0.075, 1900, 0.09);
+        playTone(620, 0.01, 0.04, "triangle", 0.04, 340);
+      } else if (kind === "dice") {
+        for (let i = 0; i < 6; i++) {
+          playTone(320 + Math.random() * 280, i * 0.11, 0.055, "triangle", 0.09, 180);
+          playNoiseBurst(i * 0.11, 0.05, 1100, 0.07);
+        }
+      } else if (kind === "spin") {
+        playTone(460, 0, 0.032, "square", 0.035, 310);
+      } else if (kind === "reelStop") {
+        playTone(150, 0, 0.09, "sine", 0.13, 65);
+        playTone(580, 0.01, 0.06, "triangle", 0.06, 440);
+      } else if (kind === "morph") {
+        [523, 659, 784, 1046, 1318].forEach((f, idx) => playTone(f, idx * 0.055, 0.14, "sine", 0.09));
+      } else if (kind === "scatter") {
+        playTone(880, 0, 0.18, "triangle", 0.1);
+        playTone(1318, 0.04, 0.24, "sine", 0.09);
+      } else if (kind === "coin") {
+        playTone(1318, 0, 0.07, "sine", 0.09);
+        playTone(1760, 0.06, 0.16, "sine", 0.1);
+      } else if (kind === "win") {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, idx * 0.065, 0.22, "triangle", 0.1));
+      } else if (kind === "bigwin") {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093].forEach((f, idx) => {
+          playTone(f, idx * 0.065, 0.28, "triangle", 0.11);
+          playTone(f * 1.5, idx * 0.065 + 0.03, 0.18, "sine", 0.05);
+        });
+      } else if (kind === "boom") {
+        playTone(140, 0, 0.32, "sawtooth", 0.14, 34);
+        playNoiseBurst(0, 0.34, 420, 0.16);
+      } else if (kind === "lose") {
+        playTone(340, 0, 0.14, "sawtooth", 0.07, 240);
+        playTone(240, 0.11, 0.2, "triangle", 0.08, 140);
+      } else {
+        playTone(680, 0, 0.035, "sine", 0.05, 520);
+      }
+    }
+
+    function playBeep(freq = 520, duration = 0.06) {
+      playTone(freq, 0, duration, "triangle", 0.07);
+    }
+
+    /* =====================================================================
+       LIVELY MULTI-THEME BGM ENGINE (NHẠC XỔ SỐ SẢNH + 14 NHẠC RIÊNG TỪNG GAME)
+       ===================================================================== */
+    let bgmOn = true;
+    let bgmTheme = "lobby";
+    let bgmTimer = null;
+    let bgmStep = 0;
+    let bgmUnlocked = false;
+
+    const BGM_TRACKS = {
+      // Nhạc Xổ Số sống động vui tươi (Sảnh chính)
+      lobby: {
+        tempo: 172,
+        leadType: "sawtooth", bassType: "triangle", leadVol: 0.032, bassVol: 0.048,
+        lead: [523, 659, 784, 784, 880, 784, 659, 523, 587, 659, 784, 1046, 880, 784, 659, 0, 523, 659, 784, 880, 1046, 880, 784, 659, 587, 784, 659, 587, 523, 0, 784, 0],
+        bass: [131, 0, 196, 0, 175, 0, 196, 0, 147, 0, 196, 0, 131, 0, 196, 0, 131, 0, 196, 0, 175, 0, 196, 0, 147, 0, 196, 0, 131, 196, 131, 0],
+      },
+      taixiu: {
+        tempo: 185,
+        leadType: "triangle", bassType: "sine", leadVol: 0.045, bassVol: 0.055,
+        lead: [587, 0, 740, 880, 988, 0, 880, 740, 587, 740, 880, 1175, 988, 880, 740, 0],
+        bass: [147, 0, 147, 0, 110, 0, 147, 0, 147, 0, 220, 0, 196, 0, 147, 0],
+      },
+      sicbo: {
+        tempo: 178,
+        leadType: "triangle", bassType: "triangle", leadVol: 0.042, bassVol: 0.048,
+        lead: [659, 784, 988, 0, 1175, 988, 784, 659, 587, 659, 784, 988, 784, 0, 659, 0],
+        bass: [165, 0, 196, 0, 147, 0, 196, 0, 165, 0, 196, 0, 147, 0, 165, 0],
+      },
+      xocdia: {
+        tempo: 170,
+        leadType: "sine", bassType: "triangle", leadVol: 0.048, bassVol: 0.05,
+        lead: [392, 440, 523, 587, 659, 0, 587, 523, 440, 523, 659, 784, 659, 587, 523, 0],
+        bass: [131, 0, 196, 131, 147, 0, 196, 0, 131, 0, 196, 131, 175, 0, 131, 0],
+      },
+      baucua: {
+        tempo: 168,
+        leadType: "triangle", bassType: "triangle", leadVol: 0.046, bassVol: 0.048,
+        lead: [523, 587, 659, 784, 880, 784, 659, 587, 523, 659, 784, 1046, 880, 784, 523, 0],
+        bass: [131, 196, 131, 196, 175, 196, 147, 196, 131, 196, 131, 196, 175, 147, 131, 0],
+      },
+      baccarat: {
+        tempo: 225,
+        leadType: "sine", bassType: "triangle", leadVol: 0.04, bassVol: 0.045,
+        lead: [587, 0, 659, 0, 784, 0, 698, 659, 523, 0, 659, 0, 784, 0, 659, 0],
+        bass: [147, 0, 175, 0, 196, 0, 165, 0, 131, 0, 165, 0, 196, 0, 110, 0],
+      },
+      blackjack: {
+        tempo: 215,
+        leadType: "sine", bassType: "triangle", leadVol: 0.04, bassVol: 0.045,
+        lead: [523, 659, 0, 784, 698, 0, 659, 587, 494, 587, 0, 784, 659, 0, 523, 0],
+        bass: [131, 0, 165, 0, 175, 0, 196, 0, 123, 0, 147, 0, 196, 0, 131, 0],
+      },
+      poker: {
+        tempo: 220,
+        leadType: "triangle", bassType: "sine", leadVol: 0.038, bassVol: 0.052,
+        lead: [440, 0, 523, 587, 659, 0, 587, 523, 440, 0, 392, 440, 523, 0, 440, 0],
+        bass: [110, 0, 131, 0, 147, 0, 165, 0, 110, 0, 98, 0, 131, 0, 110, 0],
+      },
+      rongho: {
+        tempo: 162,
+        leadType: "sawtooth", bassType: "triangle", leadVol: 0.03, bassVol: 0.055,
+        lead: [440, 440, 523, 659, 587, 523, 440, 392, 440, 523, 659, 880, 784, 659, 587, 0],
+        bass: [110, 110, 110, 0, 87, 87, 98, 0, 110, 110, 131, 0, 98, 98, 82, 0],
+      },
+      bounty: {
+        // Nhạc Viễn Tây Saloon (Country / Western gallop)
+        tempo: 164,
+        leadType: "triangle", bassType: "sawtooth", leadVol: 0.045, bassVol: 0.032,
+        lead: [330, 392, 440, 494, 587, 494, 440, 392, 330, 440, 494, 659, 587, 494, 392, 330],
+        bass: [82, 165, 82, 165, 98, 196, 98, 196, 110, 220, 110, 220, 123, 196, 82, 0],
+      },
+      aviator: {
+        // Nhạc Synthwave hành động kịch tính
+        tempo: 148,
+        leadType: "sawtooth", bassType: "sawtooth", leadVol: 0.028, bassVol: 0.035,
+        lead: [523, 659, 784, 1046, 784, 659, 587, 784, 523, 659, 880, 1175, 880, 784, 659, 587],
+        bass: [131, 131, 131, 131, 110, 110, 110, 110, 87, 87, 87, 87, 98, 98, 98, 98],
+      },
+      carrier: {
+        tempo: 152,
+        leadType: "square", bassType: "triangle", leadVol: 0.022, bassVol: 0.05,
+        lead: [440, 554, 659, 880, 659, 554, 494, 659, 440, 554, 740, 988, 740, 659, 554, 0],
+        bass: [110, 110, 165, 110, 123, 123, 185, 123, 147, 147, 220, 147, 165, 165, 110, 0],
+      },
+      slots: {
+        tempo: 158,
+        leadType: "triangle", bassType: "triangle", leadVol: 0.044, bassVol: 0.048,
+        lead: [659, 784, 1046, 0, 880, 1046, 1318, 0, 784, 988, 1175, 0, 1046, 784, 659, 0],
+        bass: [131, 0, 196, 0, 175, 0, 220, 0, 196, 0, 247, 0, 131, 196, 131, 0],
+      },
+      wheel: {
+        tempo: 185,
+        leadType: "sine", bassType: "triangle", leadVol: 0.044, bassVol: 0.046,
+        lead: [523, 659, 784, 659, 587, 740, 880, 740, 523, 659, 988, 784, 659, 587, 523, 0],
+        bass: [131, 196, 196, 147, 220, 220, 131, 196, 196, 147, 196, 131, 131, 196, 131, 0],
+      },
+      mines: {
+        tempo: 166,
+        leadType: "sine", bassType: "triangle", leadVol: 0.038, bassVol: 0.048,
+        lead: [330, 0, 392, 494, 0, 440, 392, 0, 330, 494, 587, 0, 494, 392, 330, 0],
+        bass: [82, 0, 82, 0, 98, 0, 98, 0, 82, 0, 110, 0, 98, 0, 82, 0],
+      },
+    };
+
+    function playBgmStep() {
+      if (!soundOn || !bgmOn || !bgmUnlocked) return;
+      const tr = BGM_TRACKS[bgmTheme] || BGM_TRACKS.lobby;
+      const idx = bgmStep % tr.lead.length;
+      const leadF = tr.lead[idx];
+      const bassF = tr.bass[idx % tr.bass.length];
+      const dur = (tr.tempo / 1000) * 0.85;
+      if (leadF > 0) playTone(leadF, 0, dur, tr.leadType, tr.leadVol);
+      if (bassF > 0) playTone(bassF, 0, dur * 1.1, tr.bassType, tr.bassVol);
+      // Soft percussive groove hi-hat & kick
+      if (idx % 4 === 0) playTone(92, 0, 0.07, "sine", 0.055, 42);
+      else if (idx % 2 === 1) playNoiseBurst(0, 0.025, 5800, 0.018);
+      bgmStep++;
+    }
+
+    function setBgmTheme(theme) {
+      bgmTheme = BGM_TRACKS[theme] ? theme : "lobby";
+      bgmStep = 0;
+      if (bgmTimer) clearInterval(bgmTimer);
+      const tr = BGM_TRACKS[bgmTheme];
+      bgmTimer = setInterval(playBgmStep, tr.tempo);
+    }
+
+    function unlockBgm() {
+      if (bgmUnlocked) return;
+      bgmUnlocked = true;
+      getAudioCtx();
+      setBgmTheme(bgmTheme);
+    }
+    window.addEventListener("pointerdown", unlockBgm, { once: true });
+    window.addEventListener("keydown", unlockBgm, { once: true });
 
     async function api(path, opts = {}) {
       const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
@@ -1562,6 +4046,10 @@
       return currentUser ? currentUser.balance : guestBalance;
     }
 
+    function isAdminUser() {
+      return !!(currentUser && (currentUser.is_admin || String(currentUser.username || "").toLowerCase() === "admin"));
+    }
+
     function renderHeaderAndStats() {
       const bal = getBalance();
       document.getElementById("balance").textContent = fmt(bal);
@@ -1569,10 +4057,29 @@
       const uNameEl = document.getElementById("user-name");
       const avatarEl = document.getElementById("user-avatar");
       const authBtn = document.getElementById("open-auth-btn");
+      const isAdmin = isAdminUser();
+      const adminTopBtn = document.getElementById("admin-link-btn");
+      const adminTopSep = document.getElementById("admin-link-sep");
+      const dockAdminBtn = document.getElementById("dock-admin-btn");
+      const dockHistBtn = document.getElementById("dock-history-btn");
+      const overlayAdminBtn = document.getElementById("overlay-admin-btn");
+      const lobbyAdminPanel = document.getElementById("lobby-admin-panel");
+      const floatAdminBtn = document.getElementById("float-admin-btn");
+      if (adminTopBtn) adminTopBtn.style.display = isAdmin ? "flex" : "none";
+      if (adminTopSep) adminTopSep.style.display = isAdmin ? "block" : "none";
+      if (dockAdminBtn) dockAdminBtn.style.display = isAdmin ? "flex" : "none";
+      if (dockHistBtn) dockHistBtn.style.display = isAdmin ? "none" : "flex";
+      if (overlayAdminBtn) overlayAdminBtn.style.display = isAdmin ? "inline-flex" : "none";
+      if (floatAdminBtn) floatAdminBtn.style.display = isAdmin ? "inline-flex" : "none";
+      if (lobbyAdminPanel) {
+        lobbyAdminPanel.style.display = isAdmin ? "flex" : "none";
+        if (isAdmin && typeof renderLobbyAdminPanel === "function") renderLobbyAdminPanel();
+      }
+
       const qaBar = document.getElementById("quick-admin-bar");
       if (qaBar) {
-        qaBar.style.display = currentUser && currentUser.is_admin ? "flex" : "none";
-        if (currentUser && currentUser.is_admin && typeof renderQuickAdminBtns === "function") renderQuickAdminBtns();
+        qaBar.style.display = isAdmin ? "flex" : "none";
+        if (isAdmin && typeof renderQuickAdminBtns === "function") renderQuickAdminBtns();
       }
 
       if (currentUser) {
@@ -1643,7 +4150,19 @@
         el.appendChild(dot);
       }
       document.getElementById("stats-text").textContent = `${items.length} phiên gần nhất`;
-      if (game === "taixiu") drawTrendChart(items);
+      if (game === "taixiu") {
+        drawTrendChart(items);
+        const mini = document.getElementById("tx-mini-roadmap");
+        const sidBadge = document.getElementById("tx-sid-badge");
+        if (sidBadge && gameSessions.taixiu) sidBadge.textContent = String(gameSessions.taixiu.id);
+        if (mini) {
+          const slice = items.slice(-16);
+          mini.innerHTML = slice.map((it, i) => {
+            const isLast = i === slice.length - 1;
+            return `<span class="tx-mini-bead ${it.kind}${isLast ? " latest" : ""}" title="${it.summary}">${isLast ? it.badge : ""}</span>`;
+          }).join("");
+        }
+      }
     }
 
     function drawTrendChart(items) {
@@ -1879,9 +4398,43 @@
       renderHeaderAndStats();
     };
 
+    // Adaptive Zoom / Scale per device (Auto / 85% / 95% / 100% / 110%)
+    const ZOOM_MODES = ["auto", 0.85, 0.95, 1, 1.1];
+    let zoomIdx = 0;
+    function applyViewportScale() {
+      const m = ZOOM_MODES[zoomIdx];
+      let z = 1;
+      if (m === "auto") {
+        const w = window.innerWidth;
+        if (w >= 1920) z = 1.06;
+        else if (w >= 1366) z = 1;
+        else if (w >= 1080) z = 0.94;
+        else z = 1;
+      } else {
+        z = m;
+      }
+      document.documentElement.style.zoom = z === 1 ? "" : String(z);
+      const lbl = document.getElementById("zoom-lbl");
+      if (lbl) lbl.textContent = m === "auto" ? "Tự động" : `${Math.round(m * 100)}%`;
+    }
+    const zoomBtn = document.getElementById("zoom-btn");
+    if (zoomBtn) zoomBtn.onclick = () => {
+      zoomIdx = (zoomIdx + 1) % ZOOM_MODES.length;
+      applyViewportScale();
+      playSfx("click");
+    };
+    window.addEventListener("resize", () => { if (ZOOM_MODES[zoomIdx] === "auto") applyViewportScale(); });
+    applyViewportScale();
+
+    document.getElementById("bgm-btn").onclick = () => {
+      bgmOn = !bgmOn;
+      if (bgmOn) unlockBgm();
+      document.getElementById("bgm-btn").innerHTML = `<span class="ico">${bgmOn ? "🎵" : "🔕"}</span><span>${bgmOn ? "Nhạc Nền" : "Tắt Nhạc"}</span>`;
+    };
+
     document.getElementById("sound-btn").onclick = () => {
       soundOn = !soundOn;
-      document.getElementById("sound-btn").textContent = soundOn ? "🔊" : "🔇";
+      document.getElementById("sound-btn").innerHTML = `<span class="ico">${soundOn ? "🔊" : "🔇"}</span><span>${soundOn ? "Âm Thanh" : "Tắt Tiếng"}</span>`;
     };
 
     /* =======================================================
@@ -1896,6 +4449,7 @@
         else { guestBalance -= amt; localStorage.setItem("tx_balance", String(guestBalance)); }
         reservedInRound += amt;
         renderHeaderAndStats();
+        playSfx("chip");
         return true;
       },
       win: (amt) => {
@@ -1937,6 +4491,7 @@
       sendComment,
       fmt,
       playBeep,
+      playSfx,
     };
 
     /* =======================================================
@@ -1957,6 +4512,7 @@
     let phase = "betting", pendingDice = [1, 2, 3];
 
     function render3DDiceEl(el, value) {
+      if (!el) return;
       let cube = el.querySelector(".cube-3d");
       if (!cube) {
         cube = document.createElement("div");
@@ -2000,7 +4556,7 @@
         btn.classList.add("selected");
         isAllIn = btn.dataset.val === "allin";
         if (!isAllIn) chipValue = Number(btn.dataset.val);
-        playBeep(660, 0.04);
+        playSfx("chip");
       };
     });
 
@@ -2019,7 +4575,6 @@
           return;
         }
         bets[key] += amt;
-        playBeep(760, 0.04);
         syncTaiXiuBets();
       };
     });
@@ -2052,7 +4607,7 @@
       bowlArea.classList.add("shaking");
       [0, 1, 2].forEach((i) => document.getElementById(`dice-${i}`).classList.add("spinning"));
       document.getElementById("status-banner").textContent = "Đang lắc xí ngầu...";
-      playBeep(320, 0.12);
+      playSfx("dice");
       try {
         const live = await window.GameHub.getLiveRound("taixiu");
         pendingDice = live.outcome.dice;
@@ -2105,7 +4660,7 @@
         net >= 0 ? `<span style="color:var(--green)">+${fmt(net)} xu</span>` : `<span style="color:var(--tai)">${fmt(net)} xu</span>`
       }`;
       document.getElementById("status-banner").textContent = net > 0 ? "Chúc mừng! Bạn thắng phiên này!" : "Sẵn sàng cho phiên mới";
-      playBeep(net > 0 ? 940 : 260, 0.14);
+      playSfx(isTriple || net >= 50000 ? "bigwin" : net > 0 ? "win" : totalBet > 0 ? "lose" : "dice");
 
       const kind = isTriple ? "B" : isTai ? "T" : "X";
       window.GameHub.recordRound("taixiu", totalBet, payout, `${d1}-${d2}-${d3} (${label})`, String(sum), kind);
@@ -2137,19 +4692,64 @@
     bowlLid.addEventListener("pointerup", endDrag);
     bowlLid.addEventListener("pointercancel", endDrag);
 
+    const gameOverlayEl = document.getElementById("game-overlay");
+    const gameOverlayBodyEl = document.getElementById("game-overlay-body");
+    const overlayTitleEl = document.getElementById("overlay-game-title");
+    function openGameOverlay(gameName = null) {
+      if (overlayTitleEl) overlayTitleEl.textContent = gameName || GAME_NAMES[activeGame] || activeGame;
+      if (gameOverlayEl) gameOverlayEl.classList.add("open");
+      if (gameOverlayBodyEl) gameOverlayBodyEl.scrollTop = 0;
+      setBgmTheme(activeGame);
+    }
+    function closeGameOverlay() {
+      if (gameOverlayEl) gameOverlayEl.classList.remove("open");
+      setBgmTheme("lobby");
+      playSfx("click");
+    }
+    window.openGameOverlay = openGameOverlay;
+    document.getElementById("close-game-overlay").onclick = closeGameOverlay;
+    gameOverlayEl.onclick = (e) => {
+      if (e.target === gameOverlayEl) closeGameOverlay();
+    };
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && gameOverlayEl.classList.contains("open")) closeGameOverlay();
+    });
+
     document.querySelectorAll(".game-tab").forEach((tab) => {
       tab.onclick = () => {
         document.querySelectorAll(".game-tab").forEach((t) => t.classList.remove("active"));
         document.querySelectorAll(".game-view").forEach((v) => v.classList.remove("active"));
         tab.classList.add("active");
         activeGame = tab.dataset.view;
-        document.getElementById(`view-${activeGame}`).classList.add("active");
+        const viewEl = document.getElementById(`view-${activeGame}`);
+        viewEl.classList.add("active");
+        const gName = GAME_NAMES[activeGame] || activeGame;
         const lbl = document.getElementById("session-game-label");
-        if (lbl) lbl.textContent = GAME_NAMES[activeGame] || activeGame;
-        playBeep(620, 0.04);
+        if (lbl) lbl.textContent = gName;
+        playSfx("click");
         loadGameFeed(activeGame);
+        openGameOverlay(gName);
       };
     });
+
+    // Category filter bar (ALL | MINIGAMES | SLOTS | GAME BÀI | LIVESTREAM) & scroll arrows
+    document.querySelectorAll(".sun-cat-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".sun-cat-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cat = btn.dataset.cat;
+        document.querySelectorAll("#game-tabs .poster-card").forEach((card) => {
+          const cats = (card.dataset.cat || "").split(" ");
+          card.classList.toggle("is-hidden", cat !== "all" && !cats.includes(cat));
+        });
+        playSfx("click");
+      };
+    });
+    const tabsEl = document.getElementById("game-tabs");
+    const catPrev = document.getElementById("cat-prev");
+    const catNext = document.getElementById("cat-next");
+    if (catPrev) catPrev.onclick = () => { tabsEl.scrollBy({ left: -460, behavior: "smooth" }); playSfx("click"); };
+    if (catNext) catNext.onclick = () => { tabsEl.scrollBy({ left: 460, behavior: "smooth" }); playSfx("click"); };
 
     [1, 4, 6].forEach((v, i) => renderDice(i, v));
     [0, 1, 2].forEach((i) => {
@@ -2475,8 +5075,103 @@
     }
     const origLoadGameFeed = loadGameFeed;
     loadGameFeed = async (g) => {
-      if (currentUser && currentUser.is_admin) renderQuickAdminBtns();
+      if (isAdminUser()) {
+        renderQuickAdminBtns();
+        renderLobbyAdminPanel();
+      }
       return origLoadGameFeed(g);
+    };
+
+    // ADMIN-ONLY ON-SCREEN LOBBY CHỈNH CẦU CONTROLLER
+    async function refreshLobbyAdminPresets(g) {
+      if (!isAdminUser()) return;
+      const el = document.getElementById("la-presets");
+      if (!el) return;
+      try {
+        const data = await api(`/api/admin/presets/${g}`);
+        const list = (data.presets || []).slice(0, 4);
+        el.textContent = list.length
+          ? "Đang ép sẵn: " + list.map((x) => `#${x.session_id} (${x.summary})`).join(" · ")
+          : "Chưa có phiên nào đang ép sẵn.";
+      } catch (_) {}
+    }
+
+    function renderLobbyAdminPanel() {
+      if (!isAdminUser()) return;
+      const sel = document.getElementById("la-game");
+      const sidIn = document.getElementById("la-sid");
+      const btns = document.getElementById("la-btns");
+      const avCustom = document.getElementById("la-aviator-custom");
+      const status = document.getElementById("la-status");
+      if (!sel || !sidIn || !btns) return;
+
+      const g = sel.value;
+      const curSid = gameSessions[g] ? gameSessions[g].id : 1001;
+      if (!sidIn.dataset.manual || sidIn.dataset.game !== g) {
+        sidIn.value = String(curSid);
+        sidIn.dataset.game = g;
+      }
+      avCustom.style.display = g === "aviator" ? "flex" : "none";
+
+      btns.innerHTML = "";
+      (QA_MAP[g] || []).forEach(([lbl, mode, bg]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn";
+        b.style.cssText = `padding:6px 13px;font-size:12px;font-weight:800;background:${bg};border:1.5px solid rgba(255,255,255,0.28);color:#fff;`;
+        b.textContent = lbl;
+        b.onclick = async () => {
+          const sid = Number(sidIn.value) || curSid;
+          const payload = { game: g, session_id: sid, mode };
+          if (g === "aviator") payload.crash_at = Number(mode);
+          try {
+            const res = await api("/api/admin/preset", { method: "POST", body: JSON.stringify(payload) });
+            status.textContent = `✅ Đã ép ${GAME_NAMES[g] || g} phiên #${sid}: ${res.summary}`;
+            playSfx("coin");
+            refreshLobbyAdminPresets(g);
+          } catch (e) {
+            status.textContent = "❌ " + e.message;
+          }
+        };
+        btns.appendChild(b);
+      });
+      refreshLobbyAdminPresets(g);
+    }
+
+    const laGameEl = document.getElementById("la-game");
+    const laSidEl = document.getElementById("la-sid");
+    if (laGameEl) laGameEl.onchange = () => {
+      if (laSidEl) laSidEl.dataset.manual = "";
+      renderLobbyAdminPanel();
+    };
+    if (laSidEl) laSidEl.oninput = () => { laSidEl.dataset.manual = "1"; };
+    const laNextBtn = document.getElementById("la-sid-next");
+    if (laNextBtn) laNextBtn.onclick = () => {
+      if (laSidEl) { laSidEl.value = String((Number(laSidEl.value) || 1001) + 1); laSidEl.dataset.manual = "1"; }
+    };
+    const laAvApply = document.getElementById("la-av-apply");
+    if (laAvApply) laAvApply.onclick = async () => {
+      const sid = Number(laSidEl.value) || (gameSessions.aviator ? gameSessions.aviator.id : 1001);
+      const val = Math.max(1.0, Number(document.getElementById("la-av-val").value) || 2.0);
+      try {
+        const res = await api("/api/admin/preset", { method: "POST", body: JSON.stringify({ game: "aviator", session_id: sid, mode: "custom", crash_at: val }) });
+        document.getElementById("la-status").textContent = `✅ Đã ép Phụng Hoàng #${sid}: ${res.summary}`;
+        playSfx("coin");
+        refreshLobbyAdminPresets("aviator");
+      } catch (e) {
+        document.getElementById("la-status").textContent = "❌ " + e.message;
+      }
+    };
+    const laClearBtn = document.getElementById("la-clear-hist");
+    if (laClearBtn) laClearBtn.onclick = async () => {
+      const g = laGameEl.value;
+      try {
+        await api(`/api/admin/clear_history/${g}`, { method: "POST" });
+        document.getElementById("la-status").textContent = `🧹 Đã xóa lịch sử cầu của ${GAME_NAMES[g] || g}!`;
+        if (activeGame === g) loadGameFeed(g);
+      } catch (e) {
+        document.getElementById("la-status").textContent = "❌ " + e.message;
+      }
     };
   </script>
   <script src="/static/games-extra.js"></script>
